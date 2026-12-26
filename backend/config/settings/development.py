@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import dotenv_values
@@ -16,6 +17,8 @@ SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 DEFAULT_FROM_EMAIL = env.get("PETSTOP_DEFAULT_FROM_EMAIL", "accounts@petstop.local")
+if env.get("PETSTOP_MEDIA_ROOT"):
+    MEDIA_ROOT = Path(env["PETSTOP_MEDIA_ROOT"])
 
 DATABASES = {
     "default": {

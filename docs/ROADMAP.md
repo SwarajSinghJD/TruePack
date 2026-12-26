@@ -16,4 +16,14 @@
 | Authentication and authorization | Registration, login, logout, password recovery, self-profile, and group permissions. | Run Pytest, then exercise the forms and Django Admin. | `feat: add session accounts and role permissions` |
 | Verification and learning | Build and test commands, setup documentation, and exercises. | Run the checks in the README and follow the exercises. | `docs: document Module 1 setup and verification` |
 
-Manual verification on the provisioned local database requires the local environment entries. Approval after Module 1 governs the start of Module 2.
+Module 1 was verified on local PostgreSQL and committed before Module 2 began.
+
+## Module 2 milestones
+
+| Milestone | Delivered | Suggested commit |
+| --- | --- | --- |
+| Shared catalogue | ER diagram, organization membership, Pune locations, categories, breeds, publication models and PostgreSQL search indexes. | `feat: add the shared discovery catalogue` |
+| Business and consumer workflows | Provider search and comparison, saves, listings, photo uploads, Admin review, and two-party inquiries. | `feat: build PetStop discovery and business workflows` |
+| Verification | Development seed command, PostgreSQL integration tests, local setup and debugging exercises. | `test: verify the Module 2 discovery workflows` |
+
+Approval after Module 2 governs the start of Module 3.

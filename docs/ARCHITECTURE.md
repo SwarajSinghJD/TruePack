@@ -7,6 +7,8 @@
 | `backend/config/` | Django settings, middleware, URL routing, and OpenAPI configuration. |
 | `backend/accounts/` | User model, account validation, sessions, profile ownership, group permissions, and Admin. |
 | `backend/core/` | Shared request handling and database health. |
+| `backend/discovery/` | Organization membership, discovery, listings, moderation, galleries, saves, and inquiry histories. |
+| `frontend/src/discovery/` | Public discovery, comparison, and consumer and business dashboards. |
 | `backend/templates/registration/` | Password-reset email and browser confirmation screens. |
 | `backend/tests/` | Pytest integration tests using PostgreSQL. |
 
@@ -18,7 +20,7 @@
 4. Django’s MVT model separates models, views, and templates. The models describe persisted data. Django views handle requests and responses. Django templates render HTML for Admin and for password-reset confirmation. React renders the main application using JSON responses.
 5. Django migrations describe changes to schema state and apply them in dependency order. The custom user model is in the accounts app’s first migration. Django Admin and the session framework use the same database in each environment.
 
-Focused DRF API views handle login, registration, and other single-purpose endpoints. The profile endpoint uses a generic retrieve/update view. A DRF viewset packages actions for a collection and individual objects, typically with a router. Future provider collections can use that structure when their list and detail routes exist.
+Focused DRF API views handle login, registration, and other single-purpose endpoints. The profile endpoint uses a generic retrieve/update view. Provider, listing, and inquiry viewsets group collection, detail, and workflow actions under a DRF router.
 
 ## Browser authentication and permissions
 
@@ -33,3 +35,9 @@ Authentication establishes who made the request. Authorization checks what that 
 ## Database boundaries
 
 Development settings read `.env`, use `petstop_dev` by default, and connect as `petstop_app`. Test settings read `.env.test` and fix the login and disposable database name to `petstop_test`. Pytest checks those settings before running. The test user creates and drops its own database. Test email remains in memory and the fast test password hasher applies only to test settings.
+
+## Discovery and business workflows
+
+The [Module 2 ER diagram](MODULE_2_DATA_MODEL.md) documents the shared tables, foreign keys, and indexes. Public views query approved profiles and listings. The business views scope their queries to organizations where the account has a membership, and lock records during submission and editing. Django Admin provides the initial publication queue. Inquiry history uses participant-scoped endpoints and append-only messages and status events.
+
+Photos are decoded, resized and re-encoded as WebP before storage. A Django endpoint checks publication status or an authorized relationship before serving each file. Store development files in the ignored `media/` directory or set `PETSTOP_MEDIA_ROOT` locally.

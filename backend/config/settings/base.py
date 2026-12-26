@@ -13,11 +13,13 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.postgres",
     "rest_framework",
     "drf_spectacular",
     "drf_spectacular_sidecar",
     "accounts.apps.AccountsConfig",
     "core",
+    "discovery",
 ]
 
 MIDDLEWARE = [
@@ -64,6 +66,7 @@ TIME_ZONE = "Asia/Kolkata"
 USE_I18N = True
 USE_TZ = True
 STATIC_URL = "/static/"
+MEDIA_ROOT = ROOT_DIR / "media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 SESSION_COOKIE_HTTPONLY = True
@@ -87,7 +90,13 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "PetStop health and account management.",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
-    "ENUM_NAME_OVERRIDES": {"HealthState": ["ok", "unavailable"]},
+    "ENUM_NAME_OVERRIDES": {
+        "HealthState": ["ok", "unavailable"],
+        "PublicationState": "discovery.models.PublicationStatus",
+        "ListingKind": [("adoption", "Adoption"), ("service", "Service or products")],
+        "InquiryState": [("new", "New"), ("in_progress", "In progress"), ("closed", "Closed")],
+        "InquiryEventKind": [("message", "Message"), ("status", "Status change")],
+    },
     "SWAGGER_UI_DIST": "SIDECAR",
     "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
 }

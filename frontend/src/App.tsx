@@ -1,8 +1,14 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
-import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
+import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { api, ApiError, errorMessage } from './api'
 import type { Profile } from './api'
+import { AdoptionPage, ComparePage, DiscoveryHome, ListingPage, ProviderPage, SearchPage } from './discovery/pages'
+import {
+  BusinessDashboard, BusinessListingPage, BusinessProfilePage, ConsumerDashboard, InquiryDetailPage,
+  InquiryListPage, NewBusiness, SavedPage,
+} from './discovery/dashboard'
+import { ComparisonState, Loading, useComparison } from './discovery/shared'
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -13,7 +19,7 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-function Home({ profile }: { profile: Profile | null }) {
+function ServiceStatus() {
   const [health, setHealth] = useState('Checking the API…')
 
   useEffect(() => {
@@ -27,22 +33,7 @@ function Home({ profile }: { profile: Profile | null }) {
     return () => controller.abort()
   }, [])
 
-  return (
-    <Panel title="Welcome to PetStop">
-      <p className="intro">PetStop is building a place to discover and connect with Pune’s pet community.</p>
-      <div className="actions">
-        {profile ? (
-          <Link className="button" to="/profile">Open your profile</Link>
-        ) : (
-          <>
-            <Link className="button" to="/register">Create an account</Link>
-            <Link className="text-link" to="/login">Sign in</Link>
-          </>
-        )}
-      </div>
-      <p className="health" role="status">{health}</p>
-    </Panel>
-  )
+  return <p className="health" role="status">{health}</p>
 }
 
 function AccountForm({
@@ -73,10 +64,11 @@ function AccountForm({
         setFeedback({ text: result.detail, error: false })
       } else if (mode === 'register') {
         await api.register({ username, email, password })
-        navigate('/login', { replace: true, state: { registered: true } })
+        navigate('/login', { replace: true, state: { registered: true, next: location.state?.next } })
       } else {
         onLogin(await api.login({ username, password }))
-        navigate('/profile', { replace: true })
+        const next: unknown = location.state?.next
+        navigate(typeof next === 'string' && next.startsWith('/') && !next.startsWith('//') ? next : '/profile', { replace: true })
       }
     } catch (error) {
       setFeedback({ text: errorMessage(error), error: true })
@@ -124,11 +116,11 @@ function AccountForm({
       <div className="actions">
         {mode === 'login' ? (
           <>
-            <Link className="text-link" to="/register">Create an account</Link>
-            <Link className="text-link" to="/reset-password">Forgot password?</Link>
+            <Link className="text-link" to="/register" state={location.state}>Create an account</Link>
+            <Link className="text-link" to="/reset-password" state={location.state}>Forgot password?</Link>
           </>
         ) : (
-          <Link className="text-link" to="/login">Back to sign in</Link>
+          <Link className="text-link" to="/login" state={location.state}>Back to sign in</Link>
         )}
       </div>
     </Panel>
@@ -221,9 +213,20 @@ function ProfileForm({
   )
 }
 
-export function App() {
+function AccountRoute({ profile, session, children }: {
+  profile: Profile | null; session: 'loading' | 'ready' | 'error'; children: ReactNode
+}) {
+  const location = useLocation()
+  if (profile) return children
+  if (session === 'loading') return <Loading>Checking your session…</Loading>
+  if (session === 'error') return <Panel title="Session unavailable"><p>Reload the page to try again.</p></Panel>
+  return <Navigate to="/login" replace state={{ next: location.pathname + location.search }} />
+}
+
+function Application() {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [session, setSession] = useState<'loading' | 'ready' | 'error'>('loading')
+  const { ids } = useComparison()
   const markSignedIn = (user: Profile) => {
     setProfile(user)
     setSession('ready')
@@ -245,19 +248,46 @@ export function App() {
     return () => controller.abort()
   }, [])
 
+  const account = (page: ReactNode) => <AccountRoute profile={profile} session={session}>{page}</AccountRoute>
+
   return (
     <>
+      <a className="skip-link" href="#main">Skip to content</a>
       <header className="site-header">
         <nav aria-label="Main navigation">
-          <Link className="brand" to="/">PetStop</Link>
-          {profile
-            ? <Link className="text-link" to="/profile">Profile</Link>
-            : <Link className="text-link" to="/login">Sign in</Link>}
+          <Link className="brand" to="/">Pet<span>Stop</span><i aria-hidden="true" /></Link>
+          <div className="primary-links">
+            <NavLink to="/search">Discover</NavLink>
+            <NavLink to="/adoptions">Adopt</NavLink>
+            <NavLink to="/compare">Compare{ids.length > 0 ? ` (${ids.length})` : ''}</NavLink>
+          </div>
+          <div className="account-links">
+            <NavLink to="/business">For businesses</NavLink>
+            {profile ? <NavLink className="secondary" to="/dashboard">Dashboard</NavLink>
+              : <NavLink className="secondary" to="/login">Sign in</NavLink>}
+          </div>
         </nav>
       </header>
-      <main>
+      <main id="main" tabIndex={-1}>
         <Routes>
-          <Route path="/" element={<Home profile={profile} />} />
+          <Route path="/" element={<DiscoveryHome />} />
+          <Route path="/search" element={<SearchPage />} />
+          <Route path="/categories/:category" element={<SearchPage />} />
+          <Route path="/providers/:id" element={<ProviderPage signedIn={Boolean(profile)} />} />
+          <Route path="/listings/:id" element={<ListingPage signedIn={Boolean(profile)} />} />
+          <Route path="/adoptions" element={<AdoptionPage />} />
+          <Route path="/compare" element={<ComparePage />} />
+          <Route path="/dashboard" element={account(<ConsumerDashboard />)} />
+          <Route path="/dashboard/saved" element={account(<SavedPage />)} />
+          <Route path="/dashboard/inquiries" element={account(<InquiryListPage key="consumer" business={false} />)} />
+          <Route path="/dashboard/inquiries/:id" element={account(<InquiryDetailPage business={false} />)} />
+          <Route path="/business" element={account(<BusinessDashboard />)} />
+          <Route path="/business/new" element={account(<NewBusiness />)} />
+          <Route path="/business/:id" element={account(<BusinessProfilePage />)} />
+          <Route path="/business/:id/listings/new" element={account(<BusinessListingPage />)} />
+          <Route path="/business/:id/listings/:listingId" element={account(<BusinessListingPage />)} />
+          <Route path="/business/inquiries" element={account(<InquiryListPage key="business" business />)} />
+          <Route path="/business/inquiries/:id" element={account(<InquiryDetailPage business />)} />
           <Route
             path="/login"
             element={profile ? <Navigate to="/profile" replace /> : <AccountForm key="login" mode="login" onLogin={markSignedIn} />}
@@ -277,6 +307,14 @@ export function App() {
           <Route path="*" element={<Panel title="Page not found"><Link className="text-link" to="/">Return home</Link></Panel>} />
         </Routes>
       </main>
+      <footer className="site-footer">
+        <Link className="brand" to="/">Pet<span>Stop</span></Link>
+        <ServiceStatus />
+      </footer>
     </>
   )
+}
+
+export function App() {
+  return <ComparisonState><Application /></ComparisonState>
 }

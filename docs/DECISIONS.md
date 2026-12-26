@@ -14,7 +14,7 @@ Subclass `AbstractUser` and set `AUTH_USER_MODEL` before creating any tables. Ke
 
 ## Group-based capabilities
 
-Regular registered users have consumer access. Migrations provision Moderators and Administrators groups with scoped permissions. Staff access to Django Admin additionally requires the staff flag. Provider ownership will be represented by organization membership with checks against the target organization.
+Regular registered users have consumer access. Migrations provision Moderators and Administrators groups with scoped permissions. Staff access to Django Admin additionally requires the staff flag. Provider ownership is represented by organization membership with checks against the target organization.
 
 ## PostgreSQL test isolation
 
@@ -23,3 +23,9 @@ Use PostgreSQL for tests so constraints, queries, and migrations are exercised a
 ## Local password recovery
 
 Django generates and validates reset tokens using its built-in password-reset flow. The local development email backend writes messages to the server console. Production delivery and operational controls belong to deployment hardening.
+
+## Shared discovery and publishing
+
+Use one public profile per organization and one primary category per profile. Use one listing table with adoption or service details. Approval governs whether each item is visible. Staff approval concerns publication. Reputation and verification remain separate concepts.
+
+Use PostgreSQL full-text search and normalized geo and breed filters. Keep comparison selections in the browser and fetch current approved profile data when comparing. Store saved providers and inquiry histories against the authenticated account in PostgreSQL.

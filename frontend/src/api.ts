@@ -16,7 +16,18 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+function validationMessages(value: unknown, label = ''): string[] {
+  if (typeof value === 'string') return [label ? `${label}: ${value}` : value]
+  if (Array.isArray(value)) return value.flatMap((item) => validationMessages(item, label))
+  if (value && typeof value === 'object') {
+    return Object.entries(value).flatMap(([field, detail]) =>
+      validationMessages(detail, ['detail', 'non_field_errors'].includes(field) ? label : field.replaceAll('_', ' ')),
+    )
+  }
+  return []
+}
+
+export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const response = await fetch(`/api/v1${path}`, {
     credentials: 'same-origin',
     ...options,
@@ -29,28 +40,22 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const data = json ? await response.json() : null
 
   if (!response.ok || data === null) {
-    const messages = data && typeof data === 'object'
-      ? Object.entries(data).flatMap(([field, value]) => {
-          const label = field === 'non_field_errors' ? '' : `${field.replaceAll('_', ' ')}: `
-          if (field === 'detail' && typeof value === 'string') return [value]
-          if (Array.isArray(value)) {
-            return value.filter((item) => typeof item === 'string').map((item) => label + item)
-          }
-          return []
-        })
-      : []
+    const messages = validationMessages(data)
     throw new ApiError(response.status, messages.join(' ') || 'The API is unavailable. Try again.')
   }
 
   return data as T
 }
 
-async function write<T>(path: string, method: 'POST' | 'PATCH', data?: object): Promise<T> {
+export async function write<T>(
+  path: string, method: 'POST' | 'PATCH' | 'PUT' | 'DELETE', data?: object,
+): Promise<T> {
   const { csrfToken } = await request<{ csrfToken: string }>('/auth/csrf/')
+  const upload = data instanceof FormData
   return request<T>(path, {
     method,
-    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
-    body: data === undefined ? undefined : JSON.stringify(data),
+    headers: upload ? { 'X-CSRFToken': csrfToken } : { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+    body: upload ? data : data === undefined ? undefined : JSON.stringify(data),
   })
 }
 

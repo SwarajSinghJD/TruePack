@@ -8,8 +8,8 @@ Pune is the initial launch market. Discovery and provider data should accommodat
 
 | Person | Capabilities |
 | --- | --- |
-| Consumer | Register, manage a profile, and eventually discover providers and contribute reviews. A consumer can eventually apply to register a business or organization. |
-| Business or organization owner | Manage their own organization through membership and object-level permissions after the applicable approval and verification steps. |
+| Consumer | Register, manage a profile, discover and compare providers, save providers, inquire, and register a business. Consumer reviews follow in Module 3. |
+| Business or organization owner | Manage their own organization and listings through membership and object-level permissions. Public visibility depends on staff publication approval. |
 | Moderator | Exercise specifically assigned moderation capabilities. Future modules define review, provider, and verification workflows. |
 | Administrator | Access Django Admin as authorized staff. Django permissions determine which management actions are available. |
 
@@ -20,3 +20,7 @@ Genuine consumer reviews, ratings, verification, and reputation are core product
 ## Module 1 acceptance
 
 React and Django run locally, the API checks PostgreSQL connectivity, registration and session authentication work, profiles are private and editable by their owners, and role permissions are enforced. Django Admin, Swagger, separate PostgreSQL tests, and project documentation complete the foundation.
+
+## Module 2 acceptance
+
+Consumers can discover all 11 categories, filter by location or breed, view providers and adoption animals, save and compare profiles, and send inquiries. Business users can maintain their organizations and listings, upload photographs, submit for approval, and respond to inquiries. Staff approve, reject, suspend, or restore content in Django Admin. Breeder practices and documentation are self-reported. Adoption uses a contact and inquiry workflow.

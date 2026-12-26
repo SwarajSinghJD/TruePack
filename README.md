@@ -1,12 +1,14 @@
 # PetStop
 
-PetStop is a location-based discovery, connection, and reputation platform for the Indian pet ecosystem. Pune is the initial market. This repository currently contains Module 1, the engineering and authentication foundation.
+PetStop is a location-based discovery, connection, and reputation platform for the Indian pet ecosystem. Pune is the initial market. Modules 1 and 2 cover engineering, authentication, and discovery across 11 provider categories.
 
 - [Product specification](docs/PROJECT_SPEC.md)
 - [Architecture and request flow](docs/ARCHITECTURE.md)
 - [Roadmap and milestones](docs/ROADMAP.md)
 - [Architecture decisions](docs/DECISIONS.md)
 - [Hands-on exercises](docs/MODULE_1_EXERCISES.md)
+- [Module 2 data model](docs/MODULE_2_DATA_MODEL.md)
+- [Module 2 walkthrough and debugging exercises](docs/MODULE_2_WORKFLOWS.md)
 
 ## Local setup on Windows
 
@@ -81,6 +83,17 @@ npm.cmd --prefix frontend run dev
 | Django Admin | `http://127.0.0.1:8000/admin/` |
 
 Run account flows through the React/Vite address and keep the hostname consistent. Password recovery prints the reset link in the Django server terminal. Open the link from the same browser where you requested it. The React API uses the Django session cookie, so the frontend can restore your session after a refresh.
+
+### Discovery development data
+
+Run the additive migrations first. The optional seed command adds fictional Pune providers, service listings and animals. Synthetic data is marked **Demo** in discovery and profiles, and the command can be rerun.
+
+```powershell
+.\.venv\Scripts\python.exe backend/manage.py migrate
+.\.venv\Scripts\python.exe backend/manage.py seed_discovery
+```
+
+The migrations load categories, breeds, and Pune localities for onboarding. A registered account can create a business profile. Under **Discovery** in Django Admin, authorized staff review Providers and Listings through changelist actions. See the Module 2 walkthrough for the full flow.
 
 ## Run verification
 
