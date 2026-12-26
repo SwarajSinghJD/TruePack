@@ -1,0 +1,95 @@
+# PetStop
+
+PetStop is a location-based discovery, connection, and reputation platform for the Indian pet ecosystem. Pune is the initial market. This repository currently contains Module 1, the engineering and authentication foundation.
+
+- [Product specification](docs/PROJECT_SPEC.md)
+- [Architecture and request flow](docs/ARCHITECTURE.md)
+- [Roadmap and milestones](docs/ROADMAP.md)
+- [Architecture decisions](docs/DECISIONS.md)
+- [Hands-on exercises](docs/MODULE_1_EXERCISES.md)
+
+## Local setup on Windows
+
+Use Python 3.12, Node.js 22.12+ within its major version, or Node.js 24 or 26, and PostgreSQL. The local PostgreSQL configuration uses `localhost:5432`, `petstop_dev` owned by the non-superuser `petstop_app`, and a separate `petstop_test` login.
+
+From the repository root, create a virtual environment if the existing `.venv` is absent and install the pinned dependencies.
+
+```powershell
+if (-not (Test-Path .venv)) { py -3.12 -m venv .venv }
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements-dev.txt
+npm.cmd --prefix frontend ci
+```
+
+Create the local configuration files if they are missing.
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+if (-not (Test-Path .env.test)) { Copy-Item .env.test.example .env.test }
+notepad .env
+notepad .env.test
+```
+
+Set `PETSTOP_DB_PASSWORD` in `.env` and `PETSTOP_TEST_DB_PASSWORD` in `.env.test`. Use a unique development secret for `PETSTOP_SECRET_KEY`. If that field is still blank, this command fills it without printing it.
+
+```powershell
+@'
+from pathlib import Path
+from django.core.management.utils import get_random_secret_key
+
+path = Path(".env")
+lines = path.read_text(encoding="utf-8").splitlines()
+lines = [
+    f'PETSTOP_SECRET_KEY="{get_random_secret_key()}"'
+    if line.strip() == "PETSTOP_SECRET_KEY=" else line
+    for line in lines
+]
+path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+'@ | .\.venv\Scripts\python.exe -
+```
+
+Verify that `petstop_test` has `LOGIN` and `CREATEDB`. As a local PostgreSQL administrator, run this query in DBeaver or `psql`.
+
+```sql
+SELECT rolname, rolcanlogin, rolcreatedb, rolsuper
+FROM pg_roles
+WHERE rolname IN ('petstop_app', 'petstop_test');
+```
+
+If `petstop_test` lacks `CREATEDB`, run `ALTER ROLE petstop_test CREATEDB;` as the PostgreSQL administrator. The test runner creates and drops `petstop_test`, and connects to the maintenance database `postgres` to do so. Keep the name `petstop_test` reserved for this disposable database. The development login requires access to create objects in the application database’s `public` schema.
+
+## Run the application
+
+Run the backend in a PowerShell window from the repository root.
+
+```powershell
+.\.venv\Scripts\python.exe backend/manage.py migrate
+.\.venv\Scripts\python.exe backend/manage.py createsuperuser
+.\.venv\Scripts\python.exe backend/manage.py runserver 127.0.0.1:8000
+```
+
+The optional `createsuperuser` command prompts interactively and gives you a local Django Admin account. Run the frontend in a second PowerShell window.
+
+```powershell
+npm.cmd --prefix frontend run dev
+```
+
+| Entry point | Local address |
+| --- | --- |
+| React application | `http://127.0.0.1:5173/` |
+| Proxied health endpoint | `http://127.0.0.1:5173/api/v1/health/` |
+| Swagger UI through Vite | `http://127.0.0.1:5173/api/v1/docs/` |
+| Django Admin | `http://127.0.0.1:8000/admin/` |
+
+Run account flows through the React/Vite address and keep the hostname consistent. Password recovery prints the reset link in the Django server terminal. Open the link from the same browser where you requested it. The React API uses the Django session cookie, so the frontend can restore your session after a refresh.
+
+## Run verification
+
+```powershell
+.\.venv\Scripts\python.exe backend/manage.py check
+.\.venv\Scripts\python.exe backend/manage.py makemigrations --check --dry-run
+.\.venv\Scripts\python.exe backend/manage.py spectacular --validate --fail-on-warn
+.\.venv\Scripts\python.exe -m pytest -q
+npm.cmd --prefix frontend run build
+```
+
+Pytest loads `config.settings.test` and reads `.env.test`. It checks the configured PostgreSQL database and role before tests run. The test settings explicitly set both the connection name and Django’s disposable test database name to `petstop_test`.

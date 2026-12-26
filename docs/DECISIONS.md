@@ -1,0 +1,25 @@
+# Architecture decisions
+
+## Modular monolith
+
+React/Vite and TypeScript drive the browser, Tailwind provides presentation, and one Django 5.2 LTS project exposes DRF APIs backed by PostgreSQL. One process and database keep development inexpensive and allow transactional changes across modules as the product grows. The existing local PostgreSQL installation is the development dependency.
+
+## Django sessions and same-origin routing
+
+Browser sessions allow Django to manage session expiry and invalidation using a database-backed cookie. Cookies require CSRF protection for writes. The Vite proxy keeps API requests same-origin locally. A same-origin HTTPS deployment can use the same session and CSRF flow. Bearer tokens can suit a future native client, but would require an explicit client storage, rotation, expiry, and revocation design. [DRF authentication](https://www.django-rest-framework.org/api-guide/authentication/)
+
+## Custom user before the first migration
+
+Subclass `AbstractUser` and set `AUTH_USER_MODEL` before creating any tables. Keep Django’s existing username login and retain flexibility for later account changes. Public registration requires an email address, with a case-insensitive uniqueness constraint on non-empty addresses to make password recovery unambiguous. Django Admin can still create accounts without a recovery email.
+
+## Group-based capabilities
+
+Regular registered users have consumer access. Migrations provision Moderators and Administrators groups with scoped permissions. Staff access to Django Admin additionally requires the staff flag. Provider ownership will be represented by organization membership with checks against the target organization.
+
+## PostgreSQL test isolation
+
+Use PostgreSQL for tests so constraints, queries, and migrations are exercised against the production database engine. Reserve `petstop_test` for automated creation and teardown by the separate `petstop_test` role. Pytest refuses development settings or a different database or role configuration.
+
+## Local password recovery
+
+Django generates and validates reset tokens using its built-in password-reset flow. The local development email backend writes messages to the server console. Production delivery and operational controls belong to deployment hardening.

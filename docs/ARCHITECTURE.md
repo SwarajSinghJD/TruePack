@@ -1,0 +1,35 @@
+# PetStop architecture
+
+| Path | Responsibility |
+| --- | --- |
+| `frontend/src/` | React Router routes, forms, browser session state, and the API client. |
+| `frontend/vite.config.ts` | Vite and Tailwind integration and the local proxy to Django. |
+| `backend/config/` | Django settings, middleware, URL routing, and OpenAPI configuration. |
+| `backend/accounts/` | User model, account validation, sessions, profile ownership, group permissions, and Admin. |
+| `backend/core/` | Shared request handling and database health. |
+| `backend/templates/registration/` | Password-reset email and browser confirmation screens. |
+| `backend/tests/` | Pytest integration tests using PostgreSQL. |
+
+## From React to PostgreSQL
+
+1. React makes a relative request to `/api/v1/`. Vite forwards local requests to Django while preserving the browser-facing host. The browser sees a single origin. A production web server can route the frontend and API on the same HTTPS origin.
+2. Django middleware processes security settings, sessions, CSRF, and authentication around the view. Django’s URL resolver maps the path and method to the appropriate view. DRF adds request parsing, response rendering, and view-level permission checks.
+3. DRF serializers validate request data into Python values and turn model objects into API responses. The Django ORM turns model queries into parameterized SQL and sends that SQL to PostgreSQL.
+4. Django’s MVT model separates models, views, and templates. The models describe persisted data. Django views handle requests and responses. Django templates render HTML for Admin and for password-reset confirmation. React renders the main application using JSON responses.
+5. Django migrations describe changes to schema state and apply them in dependency order. The custom user model is in the accounts app’s first migration. Django Admin and the session framework use the same database in each environment.
+
+Focused DRF API views handle login, registration, and other single-purpose endpoints. The profile endpoint uses a generic retrieve/update view. A DRF viewset packages actions for a collection and individual objects, typically with a router. Future provider collections can use that structure when their list and detail routes exist.
+
+## Browser authentication and permissions
+
+The session cookie identifies a server-side session. The browser sends it automatically to the same origin. Django marks the cookie `HttpOnly` and `SameSite=Lax`. Secure cookies are the base default and are disabled for local HTTP development. Logging in rotates the session and CSRF state, and logging out invalidates the session.
+
+React fetches a masked CSRF token from `GET /api/v1/auth/csrf/` before every write and sends it in `X-CSRFToken`. The underlying CSRF cookie is also `HttpOnly`. Django explicitly protects anonymous registration, login, and reset requests using `csrf_protect`. DRF’s session authentication enforces CSRF for signed-in writes. CORS governs whether browser code from one origin can read responses from another. Using the proxy during development and one origin in production keeps this API independent of cross-origin browser access.
+
+The reset confirmation uses a same-origin referrer policy so the browser sends its origin on the CSRF-protected form submission and withholds referrer details from other origins.
+
+Authentication establishes who made the request. Authorization checks what that person may do. The profile endpoint derives the target from the authenticated user and calls an object permission. Moderators receive the moderation permission through a group. The Administrators group grants account viewing, and Django’s `is_staff` flag additionally governs Admin entry. Authorized superusers can grant further Django permissions and manage group membership.
+
+## Database boundaries
+
+Development settings read `.env`, use `petstop_dev` by default, and connect as `petstop_app`. Test settings read `.env.test` and fix the login and disposable database name to `petstop_test`. Pytest checks those settings before running. The test user creates and drops its own database. Test email remains in memory and the fast test password hasher applies only to test settings.
