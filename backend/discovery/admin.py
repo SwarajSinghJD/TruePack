@@ -1,6 +1,8 @@
 from django.contrib import admin, messages
 from django.db import transaction
 from django.utils import timezone
+from monetization.events import record_event
+from monetization.models import AnalyticsEvent
 
 from .models import (
     Breed, City, Listing, Locality, Organization, OrganizationMembership, ProviderCategory,
@@ -55,9 +57,16 @@ class ModerationAdmin(admin.ModelAdmin):
             rows = rows.filter(provider__status=PublicationStatus.APPROVED)
         with transaction.atomic():
             ids = list(rows.order_by("pk").select_for_update(of=("self",)).values_list("pk", flat=True))
+            updated_at = timezone.now()
             count = self.model.objects.filter(pk__in=ids).update(
-                status=target, review_note=note, updated_at=timezone.now(),
+                status=target, review_note=note, updated_at=updated_at,
             )
+            if self.model is Listing and target == PublicationStatus.APPROVED:
+                for listing_id, provider_id in Listing.objects.filter(pk__in=ids).values_list("pk", "provider_id"):
+                    record_event(
+                        AnalyticsEvent.Kind.LISTING_APPROVED, identity=(listing_id, updated_at.isoformat()),
+                        at=updated_at, provider_id=provider_id,
+                    )
         self.message_user(request, f"Moved {count} item(s) to {target}.", messages.SUCCESS)
 
     @admin.action(description="Approve selected pending items", permissions=["change"])
@@ -66,11 +75,11 @@ class ModerationAdmin(admin.ModelAdmin):
 
     @admin.action(description="Reject selected pending items", permissions=["change"])
     def reject_pending(self, request, queryset):
-        self.transition(request, queryset, PublicationStatus.PENDING, PublicationStatus.REJECTED, "PetStop staff declined this submission. Review the public details before resubmitting.")
+        self.transition(request, queryset, PublicationStatus.PENDING, PublicationStatus.REJECTED, "TruePack staff declined this submission. Review the public details before resubmitting.")
 
     @admin.action(description="Suspend selected approved items", permissions=["change"])
     def suspend_approved(self, request, queryset):
-        self.transition(request, queryset, PublicationStatus.APPROVED, PublicationStatus.SUSPENDED, "PetStop staff suspended this item.")
+        self.transition(request, queryset, PublicationStatus.APPROVED, PublicationStatus.SUSPENDED, "TruePack staff suspended this item.")
 
     @admin.action(description="Restore selected suspended items", permissions=["change"])
     def restore_suspended(self, request, queryset):

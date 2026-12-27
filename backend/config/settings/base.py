@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     "core",
     "discovery",
     "reputation",
+    "monetization",
 ]
 
 MIDDLEWARE = [
@@ -90,8 +91,8 @@ REST_FRAMEWORK = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "PetStop API",
-    "DESCRIPTION": "PetStop health and account management.",
+    "TITLE": "TruePack API",
+    "DESCRIPTION": "TruePack accounts, discovery, reputation, promotions and analytics.",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "ENUM_NAME_OVERRIDES": {

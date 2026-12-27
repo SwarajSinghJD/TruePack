@@ -6,8 +6,9 @@ import { availabilityLabels, changeDiscovery, useDiscovery } from './api'
 import type { Catalog, Inquiry, Listing, Page, Provider } from './api'
 import {
   CompareButton, Failure, Gallery, ListingCard, Loading, PageHeading, Pager, ProviderCard,
-  SignInLink, photos, providerPhoto, useComparison,
+  SignInLink, photos, providerPhoto, useComparison, usePageTitle,
 } from './shared'
+import { SponsoredSection, searchObservation, useObservation } from '../monetization/tracking'
 import { RatingLine, VerificationBadges } from '../reputation/labels'
 import { ProviderReviews } from '../reputation/reviews'
 
@@ -17,6 +18,7 @@ const categoryMarks: Record<string, string> = {
 }
 
 export function DiscoveryHome() {
+  usePageTitle('Find pet providers')
   const catalog = useDiscovery<Catalog>('/catalog/')
   const navigate = useNavigate()
 
@@ -68,6 +70,7 @@ export function DiscoveryHome() {
         )}
       </div>
     </section>
+    <SponsoredSection query="surface=home" />
     <section className="feature-grid" aria-label="Adoption and care">
       <Link className="feature-card" to="/adoptions">
         <img src={photos.adoption} alt="A person holding a young dog" loading="lazy" />
@@ -137,6 +140,15 @@ export function SearchPage() {
   if (category) requestParams.set('category', category)
   const results = useDiscovery<Page<Provider>>(`/providers/?${requestParams}`)
   const match = catalog.data?.categories.find((item) => item.slug === category)
+  const firstPage = !params.has('page') || params.get('page') === '1'
+  const surface = requestParams.has('city') && requestParams.has('locality') ? 'locality'
+    : requestParams.has('category') ? 'category' : 'search'
+  const sponsoredParams = new URLSearchParams(requestParams)
+  sponsoredParams.set('surface', surface)
+  useObservation(results.data && firstPage && (catalog.data || catalog.error)
+    ? searchObservation(requestParams, catalog.data, 'directory') : undefined)
+  useObservation(results.data?.results.length
+    ? { kind: 'profile_impression', providers: results.data.results.map((provider) => provider.id) } : undefined)
   if (category && catalog.data && !match) return <Failure message="This category could not be found." />
   return <>
     <PageHeading title={match?.name ?? 'Find pet providers'} intro={
@@ -151,6 +163,7 @@ export function SearchPage() {
     {results.loading && <Loading>Looking for providers…</Loading>}
     {results.error && <Failure message={results.error} retry={results.reload} />}
     {results.data && <>
+      <SponsoredSection query={firstPage ? sponsoredParams.toString() : null} />
       {params.get('sort') === 'top_rated' && <p className="small-copy result-count">
         Top rated weighs both the average and the number of published reviews. Displayed averages use the actual ratings.
       </p>}
@@ -251,7 +264,7 @@ function ProviderDetails({ provider, signedIn }: { provider: Provider; signedIn:
           </li>)}</ul></>}
         {provider.category.slug === 'breeders' && <div className="reported">
           <h3>Reported by the breeder</h3>
-          <p>PetStop has yet to verify these details.</p>
+          <p>TruePack has yet to verify these details.</p>
           <dl className="facts">
             <div><dt>Experience</dt><dd>{provider.experience_years === null ? 'Unspecified' : `${provider.experience_years} years`}</dd></div>
             <div><dt>Breeding practices</dt><dd>{provider.breeding_practices || 'Unspecified'}</dd></div>
@@ -281,12 +294,14 @@ function ProviderDetails({ provider, signedIn }: { provider: Provider; signedIn:
       </> : <p className="state-box">This provider has no published listings yet.</p>)}
     </section>
     <ProviderReviews provider={provider} signedIn={signedIn} />
+    <SponsoredSection query={`surface=profile&profile=${provider.id}`} />
   </>
 }
 
 export function ProviderPage({ signedIn }: { signedIn: boolean }) {
   const { id } = useParams()
   const remote = useDiscovery<Provider>(`/providers/${id}/`)
+  useObservation(remote.data ? { kind: 'profile_view', providers: [remote.data.id] } : undefined)
   if (remote.error) return <Failure message={remote.error} retry={remote.reload} />
   if (!remote.data) return <Loading>Loading provider profile…</Loading>
   return <ProviderDetails key={remote.data.id} provider={remote.data} signedIn={signedIn} />
@@ -328,6 +343,8 @@ export function AdoptionPage() {
   const [params, setParams] = useSearchParams()
   const data = useDiscovery<Page<Listing>>(`/adoptions/?${params}`)
   const catalog = useDiscovery<Catalog>('/catalog/')
+  useObservation(data.data && (catalog.data || catalog.error) && (!params.has('page') || params.get('page') === '1')
+    ? searchObservation(params, catalog.data, 'adoption') : undefined)
   return <>
     <PageHeading title="Animals for adoption" intro="Meet animals in the care of shelters, adoption centres and welfare organizations." />
     {catalog.data && <AdoptionFilters key={params.toString()} params={params} catalog={catalog.data} update={setParams} />}
@@ -382,6 +399,7 @@ export function ListingPage({ signedIn }: { signedIn: boolean }) {
 export function ComparePage() {
   const { ids, toggle, clear } = useComparison()
   const remote = useDiscovery<Provider[]>(ids.length >= 2 ? `/providers/compare/?ids=${ids.join(',')}` : null)
+  useObservation(remote.data ? { kind: 'compare', providers: remote.data.map((profile) => profile.id) } : undefined)
   const rows: [string, (provider: Provider) => string][] = [
     ['Category', (p) => p.category.name], ['Location', (p) => `${p.locality.name}, ${p.locality.city.name}`],
     ['Consumer rating', (p) => p.average_rating === null ? 'No published reviews' : `${p.average_rating.toFixed(1)} / 5 · ${p.review_count} reviews`],

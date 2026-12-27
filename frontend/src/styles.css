@@ -26,6 +26,14 @@
 }
 
 @layer components {
+  .sponsored-section { padding: clamp(1rem, 3vw, 1.75rem); background: #f0ede0; border: 1px solid #dcd3b9; border-radius: 1rem; }
+  .sponsored-section > h2 { margin-bottom: 1rem; }
+  .sponsor-label { color: #723e26; font-size: .8rem; font-weight: 700; letter-spacing: .035em; }
+  .sponsored-card h3 a:hover { text-decoration: underline; }
+  .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem; margin-block: 1rem; }
+  .metric-grid > div { border: 1px solid var(--line); border-radius: .75rem; padding: .85rem 1rem; }
+  .metric-grid dt { color: var(--muted); font-size: .9rem; }
+  .metric-grid dd { font: 1.7rem/1.35 var(--serif); }
   .site-header { border-bottom: 1px solid var(--line); background: var(--surface); padding-inline: clamp(1rem, 4vw, 3rem); }
   .site-header nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 76rem; min-height: 4.7rem; margin: auto; }
   .brand { display: inline-flex; align-items: baseline; font: 700 1.8rem/1 var(--serif); letter-spacing: -.065em; color: var(--forest); white-space: nowrap; }

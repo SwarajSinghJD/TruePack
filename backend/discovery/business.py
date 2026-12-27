@@ -8,6 +8,8 @@ from rest_framework.decorators import action
 from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
+from monetization.events import record_event
+from monetization.models import AnalyticsEvent
 from reputation.services import invalidate_provider_verifications
 
 from .images import store_image
@@ -95,10 +97,12 @@ class BusinessProviderViewSet(ManageImages, mixins.ListModelMixin, mixins.Retrie
         )
 
     @extend_schema(request=ProviderInput, responses={201: BusinessProviderSerializer})
+    @transaction.atomic
     def create(self, request):
         form = ProviderInput(data=request.data, context=self.get_serializer_context())
         form.is_valid(raise_exception=True)
         provider = form.save()
+        record_event(AnalyticsEvent.Kind.REGISTER, user=request.user, identity=provider.pk, provider_id=provider.pk)
         return Response(self.get_serializer(provider).data, status=status.HTTP_201_CREATED)
 
     @transaction.atomic

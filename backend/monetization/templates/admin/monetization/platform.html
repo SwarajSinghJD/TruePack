@@ -1,0 +1,28 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% block breadcrumbs %}
+<div class="breadcrumbs"><a href="{% url 'admin:index' %}">{% translate 'Home' %}</a> › Platform analytics</div>
+{% endblock %}
+{% block content %}
+<p>Up to 25 rows per report. Rates are fractions from 0 to 1. Commercial activity is simulated.</p>
+{% for table in tables %}
+<section class="module">
+  <h2>{{ table.title }}</h2>
+  <p><a href="{{ table.export }}">Download CSV – {{ table.title }}</a></p>
+  {% if table.rows %}
+    <div class="results">
+      <table>
+        <thead><tr>{% for heading in table.headers %}<th scope="col">{{ heading }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for row in table.rows %}
+          <tr>{% for value in row %}<td>{{ value|default_if_none:"—" }}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p>No data for this period.</p>
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

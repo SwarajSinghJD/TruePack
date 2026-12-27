@@ -63,7 +63,7 @@ function VerificationRequests({ provider, emailVerified }: { provider?: Business
     <h2>{provider ? 'Business verification' : 'Identity verification'}</h2>
     <p className="reputation-note">{provider
       ? 'Choose the type of check and provide relevant supporting images. For breeder compliance, supply the current establishment registration and applicable inspection evidence.'
-      : 'PetStop staff can review identity evidence privately. Identity and account email are separate checks.'}</p>
+      : 'TruePack staff can review identity evidence privately. Identity and account email are separate checks.'}</p>
     {emailVerified ? <form className="form edit-form review-form" onSubmit={submit}>
       {provider && <label>Verification type<select name="kind">{kinds.map((kind) =>
         <option key={kind} value={kind}>{verificationLabels[kind]}</option>,
@@ -127,7 +127,7 @@ export function AccountTrustPage() {
   const reviews = useReputation<Page<OwnReview>>(`/account/reviews/?page=${page}`)
   const action = useAction()
   return <>
-    <Link className="text-link" to="/dashboard">Your PetStop ↗</Link>
+    <Link className="text-link" to="/dashboard">Your TruePack ↗</Link>
     <PageHeading title="Account trust and reviews" />
     {trust.loading && <Loading />}
     {trust.error && <Failure message={trust.error} retry={trust.reload} />}

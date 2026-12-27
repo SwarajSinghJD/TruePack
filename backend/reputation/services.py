@@ -11,6 +11,8 @@ from rest_framework.generics import get_object_or_404
 from core.photos import normalize_photo
 from discovery.models import Inquiry, InquiryEvent, ProviderProfile
 from discovery.queries import member_organizations, visible_providers
+from monetization.events import record_event
+from monetization.models import AnalyticsEvent
 
 from .email import locked_account, require_verified_email
 from .models import (
@@ -68,6 +70,7 @@ def submit_review(user, provider_id, data):
     ReviewComponent.objects.bulk_create([
         ReviewComponent(review=review, criterion=criteria[item["criterion_id"]], rating=item["rating"]) for item in scores
     ])
+    record_event(AnalyticsEvent.Kind.REVIEW, user=user, provider_id=profile.pk, identity=review.pk)
     return review
 
 

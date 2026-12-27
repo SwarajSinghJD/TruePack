@@ -48,12 +48,13 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
 }
 
 export async function write<T>(
-  path: string, method: 'POST' | 'PATCH' | 'PUT' | 'DELETE', data?: object,
+  path: string, method: 'POST' | 'PATCH' | 'PUT' | 'DELETE', data?: object, signal?: AbortSignal,
 ): Promise<T> {
-  const { csrfToken } = await request<{ csrfToken: string }>('/auth/csrf/')
+  const { csrfToken } = await request<{ csrfToken: string }>('/auth/csrf/', { signal })
   const upload = data instanceof FormData
   return request<T>(path, {
     method,
+    signal,
     headers: upload ? { 'X-CSRFToken': csrfToken } : { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
     body: upload ? data : data === undefined ? undefined : JSON.stringify(data),
   })
@@ -73,5 +74,5 @@ export const api = {
 }
 
 export function errorMessage(error: unknown) {
-  return error instanceof ApiError ? error.message : 'Could not connect to PetStop. Try again.'
+  return error instanceof ApiError ? error.message : 'Could not connect to TruePack. Try again.'
 }

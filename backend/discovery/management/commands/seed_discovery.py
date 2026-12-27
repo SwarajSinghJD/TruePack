@@ -30,7 +30,7 @@ class Command(BaseCommand):
     @transaction.atomic
     def handle(self, *args, **options):
         if not settings.DEBUG or settings.SETTINGS_MODULE != "config.settings.development":
-            raise CommandError("Discovery seed data is allowed only with PetStop development settings.")
+            raise CommandError("Discovery seed data is allowed only with TruePack development settings.")
         golden = Breed.objects.get(slug="golden-retriever")
         labrador = Breed.objects.get(slug="labrador")
         providers = {}

@@ -1,4 +1,4 @@
-# PetStop architecture
+# TruePack architecture
 
 | Path | Responsibility |
 | --- | --- |
@@ -9,8 +9,10 @@
 | `backend/core/` | Shared request handling and database health. |
 | `backend/discovery/` | Organization membership, discovery, listings, moderation, galleries, saves, and inquiry histories. |
 | `backend/reputation/` | Email eligibility, reviews, rating aggregation, manual moderation, verification requests, and private evidence. |
+| `backend/monetization/` | Simulated campaigns, subscription plans, event collection, attribution, and PostgreSQL reporting. |
 | `frontend/src/discovery/` | Public discovery, comparison, and consumer and business dashboards. |
 | `frontend/src/reputation/` | Ratings, published reviews, reports, account trust, and verification workflows. |
+| `frontend/src/monetization/` | Sponsored sections, browser telemetry, and organization-scoped analytics. |
 | `backend/templates/registration/` | Password-reset email and browser confirmation screens. |
 | `backend/tests/` | Pytest integration tests using PostgreSQL. |
 
@@ -47,3 +49,7 @@ Photos are decoded, resized and re-encoded as WebP before storage. A Django endp
 ## Reputation and verification
 
 Reviews and criterion scores are normalized against the shared provider and category tables. PostgreSQL derives public aggregates from published reviews. Case services apply validation, transactions and row locks, while Django Admin records moderation and verification decisions. Private evidence is outside gallery storage and has a scope-checked download endpoint. The [Module 3 design](MODULE_3_REPUTATION.md) covers provenance, the ranking formula, and the decision workflows.
+
+## Monetization and analytics
+
+Monetization uses the same public discovery gate and provider card serializer. The React client loads sponsored inventory through a separate endpoint and renders each offer in a labelled section. Organization analytics use discovery’s membership scope. Existing inquiry and reputation services record business events inside their transactions, and browser observation endpoints accept narrowly scoped, CSRF-protected POSTs. Module 4 uses PostgreSQL views and permissioned Django Admin reports. [Campaign and analytics design](MODULE_4_MONETIZATION_ANALYTICS.md)

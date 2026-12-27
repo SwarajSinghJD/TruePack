@@ -35,3 +35,15 @@ Use PostgreSQL full-text search and normalized geo and breed filters. Keep compa
 Review eligibility uses verified email, organization membership checks, submission limits, and staff moderation. Attach a platform exchange only when the consumer’s inquiry received a reply. Stronger provenance requires private evidence and a staff decision. Use published reviews for actual averages and a fixed-prior weighted score for organic ranking.
 
 Identity, business, supporting documents, and breeder compliance have distinct verification scopes and expiries. Keep evidence out of public media storage. The commercial breeder gate requires current business and compliance approvals and defaults to disabled in public settings.
+
+## TruePack working brand
+
+Use TruePack in public pages, account communications, API documentation and product docs. Keep the repository’s operational identifiers stable so the brand change needs no data migration or local setup changes.
+
+## Simulated promotion and measurement
+
+Use separate sponsorship inventory with staff-controlled scheduling and hard impression allocations. Match placement eligibility against public discovery and existing filters. Keep public reputation calculations in the reputation module so a campaign has no input into review moderation, rating aggregates, verification or organic sorting.
+
+Use last-click, same-provider attribution with a seven-day window. Restrict campaign counts to corroborated session engagement, with a cap enforced under a PostgreSQL row lock. Record only controlled catalog dimensions and pseudonymous actor keys for browser activity. A 90-day retention command bounds raw activity while preserving aggregate campaign history.
+
+Keep transactional writes and reporting in the same PostgreSQL database. Views give Admin, CSV and future read-only BI clients a shared reporting contract. Basic is the fallback plan. Staff can assign simulated Growth or a free Community plan following eligibility review. Plan entitlements are recorded for future enforcement.

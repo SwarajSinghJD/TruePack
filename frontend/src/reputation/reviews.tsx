@@ -37,7 +37,7 @@ function ReportForm({ id, signedIn }: { id: number; signedIn: boolean }) {
   const [error, setError] = useState('')
   const [sent, setSent] = useState(false)
   if (!signedIn) return <SignInLink>Sign in to report</SignInLink>
-  if (sent) return <p role="status">Report sent to PetStop staff.</p>
+  if (sent) return <p role="status">Report sent to TruePack staff.</p>
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const data = new FormData(event.currentTarget)

@@ -1,4 +1,5 @@
 from django.contrib.postgres.search import SearchQuery, SearchRank
+from django.db import transaction
 from django.db.models.functions import Lower
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
@@ -9,6 +10,8 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.viewsets import ReadOnlyModelViewSet
+from monetization.events import record_event
+from monetization.models import AnalyticsEvent
 from reputation.queries import organic_order
 
 from .models import AdoptionListing, Breed, City, Listing, Locality, ProviderCategory, SavedProvider, provider_search_vector
@@ -25,6 +28,25 @@ class ProviderFilters(serializers.Serializer):
     min_rating = serializers.DecimalField(max_digits=2, decimal_places=1, min_value=1, max_value=5, required=False)
     verified_business = serializers.BooleanField(required=False)
     sort = serializers.ChoiceField(choices=["relevance", "top_rated", "most_reviewed", "newest", "name"], required=False)
+
+
+def filter_providers(queryset, values):
+    for param, field in (
+        ("category", "category__slug"), ("city", "locality__city__slug"), ("locality", "locality__slug"),
+    ):
+        if param in values:
+            queryset = queryset.filter(**{field: values[param]})
+    if values.get("breed"):
+        queryset = with_breed(queryset, values["breed"])
+    if "min_rating" in values:
+        queryset = queryset.filter(average_rating__gte=values["min_rating"])
+    if values.get("verified_business"):
+        queryset = queryset.filter(business_verified=True)
+    if values.get("q"):
+        vector = provider_search_vector()
+        search = SearchQuery(values["q"], config="simple", search_type="websearch")
+        queryset = queryset.alias(search=vector, rank=SearchRank(vector, search)).filter(search=search)
+    return queryset
 
 
 class AdoptionFilters(serializers.Serializer):
@@ -80,23 +102,9 @@ class ProviderViewSet(ReadOnlyModelViewSet):
         filters = ProviderFilters(data=self.request.query_params)
         filters.is_valid(raise_exception=True)
         values = filters.validated_data
-        for param, field in (
-            ("category", "category__slug"), ("city", "locality__city__slug"), ("locality", "locality__slug"),
-        ):
-            if param in values:
-                queryset = queryset.filter(**{field: values[param]})
-        if values.get("breed"):
-            queryset = with_breed(queryset, values["breed"])
-        if "min_rating" in values:
-            queryset = queryset.filter(average_rating__gte=values["min_rating"])
-        if values.get("verified_business"):
-            queryset = queryset.filter(business_verified=True)
-        if values.get("q"):
-            search = SearchQuery(values["q"], config="simple", search_type="websearch")
-            vector = provider_search_vector()
-            queryset = queryset.alias(search=vector).filter(search=search)
-            if values.get("sort", "relevance") == "relevance":
-                return queryset.alias(rank=SearchRank(vector, search)).order_by("-rank", "pk")
+        queryset = filter_providers(queryset, values)
+        if values.get("q") and values.get("sort", "relevance") == "relevance":
+            return queryset.order_by("-rank", "pk")
         if values.get("sort") == "name":
             return queryset.order_by(Lower("name"), "pk")
         if values.get("sort") == "top_rated":
@@ -184,9 +192,12 @@ class SavedState(APIView):
         return Response({"saved": saved}, headers={"Cache-Control": "private, no-store"})
 
     @extend_schema(request=None, responses=State)
+    @transaction.atomic
     def put(self, request, pk):
         profile = generics.get_object_or_404(published_providers(), pk=pk)
-        SavedProvider.objects.get_or_create(consumer=request.user, provider=profile)
+        saved, created = SavedProvider.objects.get_or_create(consumer=request.user, provider=profile)
+        if created:
+            record_event(AnalyticsEvent.Kind.SAVE, user=request.user, provider_id=pk, identity=saved.pk)
         return Response({"saved": True})
 
     @extend_schema(responses={204: None})

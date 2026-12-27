@@ -1,4 +1,4 @@
-# PetStop roadmap
+# TruePack roadmap
 
 | Module | Scope |
 | --- | --- |
@@ -12,7 +12,7 @@
 
 | Milestone | Delivered | Verify locally | Suggested commit |
 | --- | --- | --- | --- |
-| Engineering scaffold | Environment settings, an initial migration, PostgreSQL-backed health, React/Vite proxy, and OpenAPI. | Run Django and Vite, then open the proxied health endpoint. | `chore: establish PetStop engineering foundation` |
+| Engineering scaffold | Environment settings, an initial migration, PostgreSQL-backed health, React/Vite proxy, and OpenAPI. | Run Django and Vite, then open the proxied health endpoint. | `chore: establish engineering foundation` |
 | Authentication and authorization | Registration, login, logout, password recovery, self-profile, and group permissions. | Run Pytest, then exercise the forms and Django Admin. | `feat: add session accounts and role permissions` |
 | Verification and learning | Build and test commands, setup documentation, and exercises. | Run the checks in the README and follow the exercises. | `docs: document Module 1 setup and verification` |
 
@@ -23,7 +23,7 @@ Module 1 was verified on local PostgreSQL and committed before Module 2 began.
 | Milestone | Delivered | Suggested commit |
 | --- | --- | --- |
 | Shared catalogue | ER diagram, organization membership, Pune locations, categories, breeds, publication models and PostgreSQL search indexes. | `feat: add the shared discovery catalogue` |
-| Business and consumer workflows | Provider search and comparison, saves, listings, photo uploads, Admin review, and two-party inquiries. | `feat: build PetStop discovery and business workflows` |
+| Business and consumer workflows | Provider search and comparison, saves, listings, photo uploads, Admin review, and two-party inquiries. | `feat: build TruePack discovery and business workflows` |
 | Verification | Development seed command, PostgreSQL integration tests, local setup and debugging exercises. | `test: verify the Module 2 discovery workflows` |
 
 Module 2 was approved and committed before Module 3 began.
@@ -34,6 +34,16 @@ Module 2 was approved and committed before Module 3 began.
 | --- | --- | --- |
 | Review foundation | Category criteria, email eligibility, review provenance, reporting, moderated responses and audit records. | `feat: implement moderated consumer reputation` |
 | Trust and discovery | Private proof and verification, transparent rating distribution, search filters, and confidence-adjusted organic ordering. | `feat: add verification and rating-based discovery` |
-| Verification | PostgreSQL tests, browser workflows, statistical explanation, and breeder launch requirements. | `test: verify PetStop trust workflows` |
+| Verification | PostgreSQL tests, browser workflows, statistical explanation, and breeder launch requirements. | `test: verify TruePack trust workflows` |
 
-Approval after Module 3 governs the start of Module 4.
+Module 3 was approved and committed before Module 4 began.
+
+## Module 4 milestones
+
+| Milestone | Delivered | Verify locally |
+| --- | --- | --- |
+| Brand and simulated inventory | TruePack branding, campaign scheduling and five sponsored placements, hard credit allowances, and a test catalogue. | Seed the demo, then compare sponsored and organic results on a category page. |
+| Subscription and analytics | Basic, Growth and Community plans, privacy-conscious event tracking, and organization-scoped dashboards. | Open each demo organization’s dashboard as its owner. Click a sponsored card as a separate consumer, then submit an inquiry. |
+| Reporting and verification | PostgreSQL reporting views, permissioned Django Admin reports, CSV exports, and integration coverage. | Run the verification commands and the SQL exercise in the Module 4 guide. |
+
+Suggested commit `feat: rebrand to TruePack and add simulated monetization analytics`. Module 5 requires explicit approval.

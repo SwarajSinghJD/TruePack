@@ -226,6 +226,6 @@ class PrivateDocumentView(APIView):
                 response = HttpResponse(evidence.read(), content_type="application/octet-stream")
         except FileNotFoundError as exc:
             raise Http404 from exc
-        response["Content-Disposition"] = f'attachment; filename="petstop-evidence-{document.pk}.webp"'
+        response["Content-Disposition"] = f'attachment; filename="truepack-evidence-{document.pk}.webp"'
         response["X-Content-Type-Options"] = "nosniff"
         return response

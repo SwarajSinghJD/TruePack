@@ -1,6 +1,6 @@
-# PetStop
+# TruePack
 
-PetStop is a location-based discovery, connection, and reputation platform for the Indian pet ecosystem. Pune is the initial market. Modules 1–3 cover authentication, discovery across 11 categories, and the shared review and verification infrastructure.
+TruePack is a location-based discovery, connection, and reputation platform for the Indian pet ecosystem. Pune is the initial market. TruePack covers accounts, discovery across 11 categories, reviews, verification, and simulated promotion and analytics.
 
 - [Product specification](docs/PROJECT_SPEC.md)
 - [Architecture and request flow](docs/ARCHITECTURE.md)
@@ -10,6 +10,7 @@ PetStop is a location-based discovery, connection, and reputation platform for t
 - [Module 2 data model](docs/MODULE_2_DATA_MODEL.md)
 - [Module 2 walkthrough and debugging exercises](docs/MODULE_2_WORKFLOWS.md)
 - [Module 3 reputation design and exercises](docs/MODULE_3_REPUTATION.md)
+- [Module 4 campaign rules, analytics and reporting SQL](docs/MODULE_4_MONETIZATION_ANALYTICS.md)
 - [Commercial breeder launch requirements](docs/BREEDER_LAUNCH_REQUIREMENTS.md)
 
 ## Local setup on Windows
@@ -102,6 +103,17 @@ The migrations load categories, breeds, and Pune localities for onboarding. A re
 Migrations also seed rating criteria for each provider category. Request email confirmation from **Dashboard → Trust and reviews**. Development confirmation emails appear in the Django terminal. Businesses manage reviews and document requests in **Reviews and verification**. Staff moderate content and decide verification requests under **Reputation** in Django Admin. Development proof files live in the ignored `private-media/` directory, with downloads checked by Django.
 
 Commercial breeder discovery is disabled in public settings. The development-only preview keeps local discovery exercises available. See the launch requirements for the checks that govern enabling public breeder discovery.
+
+### Simulated monetization and reporting
+
+Run the migrations, then seed explicitly fictional campaigns and subscriptions. Use the username of an existing local account to open the fictional organizations’ analytics. The account option is optional.
+
+```powershell
+.\.venv\Scripts\python.exe backend/manage.py migrate
+.\.venv\Scripts\python.exe backend/manage.py seed_monetization --account YOUR_LOCAL_USERNAME
+```
+
+Use a separate consumer account or signed-out browser to visit a sponsored card. Providers open **Business → Analytics and promotions** on their profile. Staff create and manage simulated campaigns, placements and plan assignments in **Monetization and analytics** in Django Admin. Staff with **Can view and export platform analytics** can open the dashboard and download aggregate CSV reports. Superusers already have this permission.
 
 ## Run verification
 

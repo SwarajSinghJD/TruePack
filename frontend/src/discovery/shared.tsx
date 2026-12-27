@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import type { Listing, Page, Photo, Provider } from './api'
@@ -11,7 +11,15 @@ export const photos = {
   veterinary: '/photos/veterinary.webp',
 }
 
+export function usePageTitle(title: string) {
+  useEffect(() => {
+    document.title = `${title} | TruePack`
+    return () => { document.title = 'TruePack' }
+  }, [title])
+}
+
 export function PageHeading({ title, intro, children }: { title: string; intro?: string; children?: ReactNode }) {
+  usePageTitle(title)
   return <header className="page-heading">
     <div><h1>{title}</h1>{intro && <p>{intro}</p>}</div>
     {children}

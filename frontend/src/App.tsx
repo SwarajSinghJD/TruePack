@@ -8,10 +8,12 @@ import {
   BusinessDashboard, BusinessListingPage, BusinessProfilePage, ConsumerDashboard, InquiryDetailPage,
   InquiryListPage, NewBusiness, SavedPage,
 } from './discovery/dashboard'
-import { ComparisonState, Loading, useComparison } from './discovery/shared'
+import { ComparisonState, Loading, useComparison, usePageTitle } from './discovery/shared'
+import { BusinessMetricsPage } from './monetization/dashboard'
 import { AccountTrustPage, BusinessTrustPage, VerifyEmailPage } from './reputation/dashboard'
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
+  usePageTitle(title)
   return (
     <section className="panel">
       <h1>{title}</h1>
@@ -256,7 +258,7 @@ function Application() {
       <a className="skip-link" href="#main">Skip to content</a>
       <header className="site-header">
         <nav aria-label="Main navigation">
-          <Link className="brand" to="/">Pet<span>Stop</span><i aria-hidden="true" /></Link>
+          <Link className="brand" to="/">True<span>Pack</span><i aria-hidden="true" /></Link>
           <div className="primary-links">
             <NavLink to="/search">Discover</NavLink>
             <NavLink to="/adoptions">Adopt</NavLink>
@@ -288,6 +290,7 @@ function Application() {
           <Route path="/business/new" element={account(<NewBusiness />)} />
           <Route path="/business/:id" element={account(<BusinessProfilePage />)} />
           <Route path="/business/:id/trust" element={account(<BusinessTrustPage />)} />
+          <Route path="/business/:id/analytics" element={account(<BusinessMetricsPage />)} />
           <Route path="/business/:id/listings/new" element={account(<BusinessListingPage />)} />
           <Route path="/business/:id/listings/:listingId" element={account(<BusinessListingPage />)} />
           <Route path="/business/inquiries" element={account(<InquiryListPage key="business" business />)} />
@@ -312,7 +315,7 @@ function Application() {
         </Routes>
       </main>
       <footer className="site-footer">
-        <Link className="brand" to="/">Pet<span>Stop</span></Link>
+        <Link className="brand" to="/">True<span>Pack</span></Link>
         <ServiceStatus />
       </footer>
     </>

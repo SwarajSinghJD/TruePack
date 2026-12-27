@@ -39,7 +39,7 @@ function useMutation() {
 
 export function ConsumerDashboard() {
   return <>
-    <PageHeading title="Your PetStop" intro="Keep track of providers and conversations." />
+    <PageHeading title="Your TruePack" intro="Keep track of providers and conversations." />
     <div className="dashboard-links">
       <Link to="/dashboard/saved"><h2>Saved providers</h2><p>Return to the providers you saved.</p></Link>
       <Link to="/dashboard/inquiries"><h2>Your inquiries</h2><p>Read replies and follow your inquiries.</p></Link>
@@ -234,6 +234,7 @@ export function BusinessProfilePage() {
     <ReviewPanel publication={business} path={path} reload={profile.reload}>
       {business.publicly_visible && <Link className="secondary" to={`/providers/${business.id}`}>View public profile</Link>}
       <Link className="secondary" to={`/business/${business.id}/trust`}>Reviews and verification</Link>
+      <Link className="secondary" to={`/business/${business.id}/analytics`}>Analytics and promotions</Link>
     </ReviewPanel>
     {catalog.error && <Failure message={catalog.error} retry={catalog.reload} />}
     {catalog.data && canEdit(business.status) && <section className="content-card dashboard-section"><h2>Edit business profile</h2>

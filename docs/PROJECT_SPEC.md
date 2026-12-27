@@ -1,6 +1,6 @@
-# PetStop product specification
+# TruePack product specification
 
-PetStop helps people discover, evaluate, and connect with businesses and organizations in the Indian pet ecosystem. The concept began with breeders connecting with prospective pet owners and now covers breeders, shelters, adoption centres, veterinarians, pet stores, accessory sellers, groomers, trainers, boarding facilities, pet sitters, and animal welfare organizations.
+TruePack helps people discover, evaluate, and connect with businesses and organizations in the Indian pet ecosystem. The concept began with breeders connecting with prospective pet owners and now covers breeders, shelters, adoption centres, veterinarians, pet stores, accessory sellers, groomers, trainers, boarding facilities, pet sitters, and animal welfare organizations.
 
 Pune is the initial launch market. Discovery and provider data should accommodate further cities as the platform expands. The product is a potential startup and a backend engineering portfolio project with room for future analytics, data engineering, and ML work. Development should remain practical on a 16 GB laptop.
 
@@ -28,3 +28,7 @@ Consumers can discover all 11 categories, filter by location or breed, view prov
 ## Module 3 acceptance
 
 Email-confirmed consumers can submit experience reviews and report suspicious content. Published reviews support category-specific scores, distribution, an arithmetic mean, and confidence-adjusted organic sorting. Businesses can respond through staff moderation, while reviewers and verification applicants can share supporting documents privately. Staff actions and expiry affect the relevant public signals. Consumer ratings, verified information, and any future paid placement are independent.
+
+## Module 4 acceptance
+
+Sponsors can promote an eligible profile through clearly disclosed simulated inventory. Organic ordering, public ratings and verification follow the same rules for every provider. TruePack measures campaign engagement and qualified inquiry attribution, presents organization-scoped provider metrics, and gives permissioned staff platform reports and aggregate exports. Basic, Growth and Community plans establish subscription terms for future development. Campaign allocations and subscription prices are simulated.

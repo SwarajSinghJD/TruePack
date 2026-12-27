@@ -58,8 +58,8 @@ def send_challenge(request):
     token = signing.dumps({"user": user.pk, "nonce": str(proof.nonce)}, salt=SALT)
     link = request.build_absolute_uri("/verify-email") + "#token=" + quote(token, safe="")
     send_mail(
-        "Verify your PetStop email",
-        f"Open this link in the browser where you are signed in to PetStop. It expires in 24 hours.\n\n{link}",
+        "Verify your TruePack email",
+        f"Open this link in the browser where you are signed in to TruePack. It expires in 24 hours.\n\n{link}",
         settings.DEFAULT_FROM_EMAIL, [user.email],
     )
     return True

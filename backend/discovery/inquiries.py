@@ -13,6 +13,9 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, Throttled
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
+from monetization.events import record_event, telemetry_disabled
+from monetization.models import AnalyticsEvent
+from monetization.promotions import attribute_inquiry
 
 from .models import AdoptionListing, Inquiry, InquiryEvent, Listing, PublicationStatus
 from .queries import DiscoveryPagination, member_organizations, visible_providers
@@ -94,6 +97,9 @@ class InquiryViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, GenericVi
         InquiryEvent.objects.create(
             inquiry=inquiry, actor=user, kind=InquiryEvent.Kind.MESSAGE, message=data["message"],
         )
+        record_event(AnalyticsEvent.Kind.INQUIRY, user=user, provider_id=profile.pk, identity=inquiry.pk)
+        if not telemetry_disabled(request):
+            attribute_inquiry(request, inquiry)
         return Response(InquirySerializer(inquiry).data, status=status.HTTP_201_CREATED)
 
     @extend_schema(request=InquiryEventInput, responses={201: InquiryEventSerializer})
@@ -120,7 +126,15 @@ class InquiryViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, GenericVi
                 raise Throttled(wait=3600)
             kind = InquiryEvent.Kind.MESSAGE
         inquiry.save(update_fields=["status", "updated_at"])
+        first_reply = self.inbox and kind == InquiryEvent.Kind.MESSAGE and not inquiry.events.filter(
+            kind=InquiryEvent.Kind.MESSAGE, actor__isnull=False,
+        ).exclude(actor_id=inquiry.consumer_id).exists()
         event = InquiryEvent.objects.create(inquiry=inquiry, actor=request.user, kind=kind, **data)
+        if first_reply:
+            record_event(
+                AnalyticsEvent.Kind.ANSWER, user=request.user, provider_id=inquiry.provider_id, identity=inquiry.pk,
+                at=event.created_at,
+            )
         return Response(InquiryEventSerializer(event).data, status=status.HTTP_201_CREATED)
 
 
