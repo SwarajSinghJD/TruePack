@@ -26,4 +26,14 @@ Module 1 was verified on local PostgreSQL and committed before Module 2 began.
 | Business and consumer workflows | Provider search and comparison, saves, listings, photo uploads, Admin review, and two-party inquiries. | `feat: build PetStop discovery and business workflows` |
 | Verification | Development seed command, PostgreSQL integration tests, local setup and debugging exercises. | `test: verify the Module 2 discovery workflows` |
 
-Approval after Module 2 governs the start of Module 3.
+Module 2 was approved and committed before Module 3 began.
+
+## Module 3 milestones
+
+| Milestone | Delivered | Suggested commit |
+| --- | --- | --- |
+| Review foundation | Category criteria, email eligibility, review provenance, reporting, moderated responses and audit records. | `feat: implement moderated consumer reputation` |
+| Trust and discovery | Private proof and verification, transparent rating distribution, search filters, and confidence-adjusted organic ordering. | `feat: add verification and rating-based discovery` |
+| Verification | PostgreSQL tests, browser workflows, statistical explanation, and breeder launch requirements. | `test: verify PetStop trust workflows` |
+
+Approval after Module 3 governs the start of Module 4.

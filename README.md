@@ -1,6 +1,6 @@
 # PetStop
 
-PetStop is a location-based discovery, connection, and reputation platform for the Indian pet ecosystem. Pune is the initial market. Modules 1 and 2 cover engineering, authentication, and discovery across 11 provider categories.
+PetStop is a location-based discovery, connection, and reputation platform for the Indian pet ecosystem. Pune is the initial market. Modules 1–3 cover authentication, discovery across 11 categories, and the shared review and verification infrastructure.
 
 - [Product specification](docs/PROJECT_SPEC.md)
 - [Architecture and request flow](docs/ARCHITECTURE.md)
@@ -9,6 +9,8 @@ PetStop is a location-based discovery, connection, and reputation platform for t
 - [Hands-on exercises](docs/MODULE_1_EXERCISES.md)
 - [Module 2 data model](docs/MODULE_2_DATA_MODEL.md)
 - [Module 2 walkthrough and debugging exercises](docs/MODULE_2_WORKFLOWS.md)
+- [Module 3 reputation design and exercises](docs/MODULE_3_REPUTATION.md)
+- [Commercial breeder launch requirements](docs/BREEDER_LAUNCH_REQUIREMENTS.md)
 
 ## Local setup on Windows
 
@@ -94,6 +96,12 @@ Run the additive migrations first. The optional seed command adds fictional Pune
 ```
 
 The migrations load categories, breeds, and Pune localities for onboarding. A registered account can create a business profile. Under **Discovery** in Django Admin, authorized staff review Providers and Listings through changelist actions. See the Module 2 walkthrough for the full flow.
+
+### Reviews and verification
+
+Migrations also seed rating criteria for each provider category. Request email confirmation from **Dashboard → Trust and reviews**. Development confirmation emails appear in the Django terminal. Businesses manage reviews and document requests in **Reviews and verification**. Staff moderate content and decide verification requests under **Reputation** in Django Admin. Development proof files live in the ignored `private-media/` directory, with downloads checked by Django.
+
+Commercial breeder discovery is disabled in public settings. The development-only preview keeps local discovery exercises available. See the launch requirements for the checks that govern enabling public breeder discovery.
 
 ## Run verification
 

@@ -1,5 +1,8 @@
-from django.db.models import Exists, OuterRef
+from django.conf import settings
+from django.db.models import Exists, OuterRef, Q
 from rest_framework.pagination import PageNumberPagination
+
+from reputation.queries import with_review_stats, with_verification_flags
 
 from .models import Listing, OrganizationMembership, ProviderProfile, PublicationStatus
 
@@ -20,8 +23,20 @@ def provider_cards(queryset=None):
     return queryset.select_related("category", "locality__city").prefetch_related("breeds", "images")
 
 
+def visible_providers():
+    queryset = with_verification_flags(ProviderProfile.objects.filter(status=PublicationStatus.APPROVED))
+    if settings.DEBUG and settings.PETSTOP_LOCAL_BREEDER_PREVIEW:
+        return queryset
+    queryset = queryset.filter(is_demo=False)
+    if settings.PETSTOP_ENABLE_COMMERCIAL_BREEDERS:
+        return queryset.filter(
+            ~Q(category__slug="breeders") | Q(business_verified=True, breeder_compliance_verified=True),
+        )
+    return queryset.exclude(category__slug="breeders")
+
+
 def published_providers():
-    return provider_cards(ProviderProfile.objects.filter(status=PublicationStatus.APPROVED))
+    return provider_cards(with_review_stats(visible_providers()))
 
 
 def listing_cards(queryset=None):
@@ -34,7 +49,7 @@ def listing_cards(queryset=None):
 
 def published_listings():
     return listing_cards(Listing.objects.filter(
-        status=PublicationStatus.APPROVED, provider__status=PublicationStatus.APPROVED,
+        status=PublicationStatus.APPROVED, provider_id__in=visible_providers().values("pk"),
     ))
 
 

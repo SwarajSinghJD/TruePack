@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.db.models import Exists, OuterRef
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from drf_spectacular.utils import extend_schema, extend_schema_view
@@ -7,10 +8,11 @@ from rest_framework.decorators import action
 from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
+from reputation.services import invalidate_provider_verifications
 
 from .images import store_image
 from .models import AdoptionListing, Listing, ProviderProfile, PublicationStatus
-from .queries import DiscoveryPagination, listing_cards, member_organizations, provider_cards
+from .queries import DiscoveryPagination, listing_cards, member_organizations, provider_cards, visible_providers
 from .serializers import (
     AvailabilityInput,
     BusinessListingSerializer,
@@ -82,7 +84,9 @@ class BusinessProviderViewSet(ManageImages, mixins.ListModelMixin, mixins.Retrie
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
             return ProviderProfile.objects.none()
-        return provider_cards(owned_profiles(self.request.user)).order_by("-created_at", "pk")
+        return provider_cards(owned_profiles(self.request.user).annotate(
+            publicly_visible=Exists(visible_providers().filter(pk=OuterRef("pk"))),
+        )).order_by("-created_at", "pk")
 
     def locked_object(self):
         return generics.get_object_or_404(
@@ -103,8 +107,15 @@ class BusinessProviderViewSet(ManageImages, mixins.ListModelMixin, mixins.Retrie
         editable(provider)
         form = ProviderInput(provider, data=request.data, partial=True, context=self.get_serializer_context())
         form.is_valid(raise_exception=True)
+        affects_verification = any(
+            field in form.validated_data and form.validated_data[field] != getattr(provider, field)
+            for field in ("name", "address", "category", "locality")
+        )
         unpublish_edit(provider)
-        return Response(self.get_serializer(form.save()).data)
+        provider = form.save()
+        if affects_verification:
+            invalidate_provider_verifications(provider, request.user)
+        return Response(self.get_serializer(provider).data)
 
     @extend_schema(request=None, responses=BusinessProviderSerializer)
     @action(detail=True, methods=["post"])

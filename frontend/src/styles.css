@@ -155,6 +155,33 @@
 .comparison-table th, .comparison-table td { min-width: 11rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); padding: .9rem; }
 .comparison-table thead { background: #eef0e6; }
 .comparison-table button { display: block; margin-top: .5rem; font-size: .85rem; }
+.filter-panel .filter-check { display: flex; align-items: center; align-self: center; gap: .45rem; }
+.filter-panel .filter-check input { width: 1rem; min-height: auto; accent-color: var(--forest); }
+.provider-trust-line { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1rem; margin-bottom: 1rem; }
+.provider-trust-line a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.rating-line { display: inline-flex; align-items: center; gap: .32rem; color: var(--ink); font-size: .93rem; }
+.rating-star { color: #8b541c; }
+.verification-badges { display: flex; flex-wrap: wrap; gap: .4rem; }
+.verification-badges li { padding: .27rem .65rem; border: 1px solid #b0c6b3; border-radius: 999px; color: var(--forest); background: #eaf1e8; font-size: .81rem; font-weight: 650; }
+.reputation-note { color: var(--muted); margin: .4rem 0 .85rem; max-width: 66ch; }
+.rating-overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; margin-block: .8rem; padding: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: .7rem; }
+.rating-pattern { display: grid; gap: .32rem; max-width: 27rem; margin-top: .55rem; }
+.rating-pattern li { display: grid; grid-template-columns: 4rem minmax(0, 1fr) 2ch; align-items: center; gap: .55rem; font-size: .85rem; }
+.rating-pattern meter { display: block; width: 100%; accent-color: var(--forest); }
+.rating-pattern meter::-webkit-meter-optimum-value { background: var(--forest); }
+.criteria-scores { display: grid; gap: .45rem; margin-top: .55rem; }
+.criteria-scores div { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; }
+.criteria-scores dd { white-space: nowrap; }
+.criteria-scores dd span { font-size: .83rem; color: var(--muted); }
+.review-list { display: grid; gap: .75rem; margin-top: 1rem; }
+.review-card { display: grid; gap: .65rem; }
+.review-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: .45rem; }
+.review-response { padding: .75rem; border-left: 3px solid #a9bda9; background: #edf0e7; border-radius: .3rem; }
+.review-response h3 { margin-bottom: .25rem; }
+.review-form { max-width: 54rem; margin-block: .75rem; }
+.review-form legend { font-weight: 650; margin-bottom: .45rem; }
+.trust-subheading, .spaced-button { margin-block: .75rem; }
+.evidence-links { margin-top: .4rem; font-size: .84rem; }
 
 @media (max-width: 850px) {
   .hero-break { display: none; }

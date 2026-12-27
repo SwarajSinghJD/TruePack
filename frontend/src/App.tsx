@@ -9,6 +9,7 @@ import {
   InquiryListPage, NewBusiness, SavedPage,
 } from './discovery/dashboard'
 import { ComparisonState, Loading, useComparison } from './discovery/shared'
+import { AccountTrustPage, BusinessTrustPage, VerifyEmailPage } from './reputation/dashboard'
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -220,7 +221,7 @@ function AccountRoute({ profile, session, children }: {
   if (profile) return children
   if (session === 'loading') return <Loading>Checking your session…</Loading>
   if (session === 'error') return <Panel title="Session unavailable"><p>Reload the page to try again.</p></Panel>
-  return <Navigate to="/login" replace state={{ next: location.pathname + location.search }} />
+  return <Navigate to="/login" replace state={{ next: location.pathname + location.search + location.hash }} />
 }
 
 function Application() {
@@ -279,11 +280,14 @@ function Application() {
           <Route path="/compare" element={<ComparePage />} />
           <Route path="/dashboard" element={account(<ConsumerDashboard />)} />
           <Route path="/dashboard/saved" element={account(<SavedPage />)} />
+          <Route path="/dashboard/trust" element={account(<AccountTrustPage />)} />
+          <Route path="/verify-email" element={account(<VerifyEmailPage />)} />
           <Route path="/dashboard/inquiries" element={account(<InquiryListPage key="consumer" business={false} />)} />
           <Route path="/dashboard/inquiries/:id" element={account(<InquiryDetailPage business={false} />)} />
           <Route path="/business" element={account(<BusinessDashboard />)} />
           <Route path="/business/new" element={account(<NewBusiness />)} />
           <Route path="/business/:id" element={account(<BusinessProfilePage />)} />
+          <Route path="/business/:id/trust" element={account(<BusinessTrustPage />)} />
           <Route path="/business/:id/listings/new" element={account(<BusinessListingPage />)} />
           <Route path="/business/:id/listings/:listingId" element={account(<BusinessListingPage />)} />
           <Route path="/business/inquiries" element={account(<InquiryListPage key="business" business />)} />

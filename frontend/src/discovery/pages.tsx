@@ -8,6 +8,8 @@ import {
   CompareButton, Failure, Gallery, ListingCard, Loading, PageHeading, Pager, ProviderCard,
   SignInLink, photos, providerPhoto, useComparison,
 } from './shared'
+import { RatingLine, VerificationBadges } from '../reputation/labels'
+import { ProviderReviews } from '../reputation/reviews'
 
 const categoryMarks: Record<string, string> = {
   breeders: '◇', shelters: '⌂', 'adoption-centres': '♡', veterinary: '+', 'pet-shops': '□',
@@ -112,8 +114,17 @@ function SearchFilters({ catalog, params, category, onSubmit }: {
       {catalog.breeds.map((item) => <option value={item.slug} key={item.id}>{item.name}</option>)}
     </select></label>
     <label>Sort<select name="sort" defaultValue={params.get('sort') ?? 'relevance'}>
-      <option value="relevance">Relevance</option><option value="newest">Newest</option><option value="name">Name A–Z</option>
+      <option value="relevance">Relevance</option>
+      <option value="top_rated">Top rated</option>
+      <option value="most_reviewed">Most reviewed</option>
+      <option value="newest">Newest</option><option value="name">Name A–Z</option>
     </select></label>
+    <label>Minimum average<select name="min_rating" defaultValue={params.get('min_rating') ?? ''}>
+      <option value="">Any rating</option>
+      <option value="3">3 and up</option><option value="4">4 and up</option><option value="4.5">4.5 and up</option>
+    </select></label>
+    <label className="filter-check"><input type="checkbox" name="verified_business" value="true"
+      defaultChecked={params.get('verified_business') === 'true'} /> Business information verified</label>
     <button className="button" type="submit">Apply filters</button>
   </form>
 }
@@ -140,6 +151,9 @@ export function SearchPage() {
     {results.loading && <Loading>Looking for providers…</Loading>}
     {results.error && <Failure message={results.error} retry={results.reload} />}
     {results.data && <>
+      {params.get('sort') === 'top_rated' && <p className="small-copy result-count">
+        Top rated weighs both the average and the number of published reviews. Displayed averages use the actual ratings.
+      </p>}
       <p className="result-count" role="status">{results.data.count} {results.data.count === 1 ? 'provider' : 'providers'}</p>
       {results.data.results.length === 0
         ? <p className="state-box">No providers match those filters. Try a different breed, location or search term.</p>
@@ -220,6 +234,10 @@ function ProviderDetails({ provider, signedIn }: { provider: Provider; signedIn:
         <CompareButton id={provider.id} name={provider.name} /></div>
     </PageHeading>
     {provider.is_demo && <p className="demo-note">Development example · fictional business and contact details</p>}
+    <div className="provider-trust-line">
+      <a href="#consumer-reviews"><RatingLine average={provider.average_rating} count={provider.review_count} /></a>
+      <VerificationBadges provider={provider} />
+    </div>
     <Gallery images={provider.images} />
     {illustration && <figure className="demo-illustration">
       <img src={illustration} alt="" /><figcaption>Illustrative photograph</figcaption>
@@ -262,6 +280,7 @@ function ProviderDetails({ provider, signedIn }: { provider: Provider; signedIn:
         <Pager data={listings.data} onChange={setPage} />
       </> : <p className="state-box">This provider has no published listings yet.</p>)}
     </section>
+    <ProviderReviews provider={provider} signedIn={signedIn} />
   </>
 }
 
@@ -365,6 +384,8 @@ export function ComparePage() {
   const remote = useDiscovery<Provider[]>(ids.length >= 2 ? `/providers/compare/?ids=${ids.join(',')}` : null)
   const rows: [string, (provider: Provider) => string][] = [
     ['Category', (p) => p.category.name], ['Location', (p) => `${p.locality.name}, ${p.locality.city.name}`],
+    ['Consumer rating', (p) => p.average_rating === null ? 'No published reviews' : `${p.average_rating.toFixed(1)} / 5 · ${p.review_count} reviews`],
+    ['Business information', (p) => p.business_verified ? 'Verified' : 'Verification unavailable'],
     ['Description', (p) => p.description], ['Breed specializations', (p) => p.breeds.map((item) => item.name).join(', ')],
     ['Reported experience', (p) => p.experience_years === null ? '' : `${p.experience_years} years`],
     ['Reported breeding practices', (p) => p.breeding_practices], ['Reported health screening', (p) => p.health_screening],

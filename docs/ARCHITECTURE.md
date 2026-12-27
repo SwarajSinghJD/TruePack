@@ -8,7 +8,9 @@
 | `backend/accounts/` | User model, account validation, sessions, profile ownership, group permissions, and Admin. |
 | `backend/core/` | Shared request handling and database health. |
 | `backend/discovery/` | Organization membership, discovery, listings, moderation, galleries, saves, and inquiry histories. |
+| `backend/reputation/` | Email eligibility, reviews, rating aggregation, manual moderation, verification requests, and private evidence. |
 | `frontend/src/discovery/` | Public discovery, comparison, and consumer and business dashboards. |
+| `frontend/src/reputation/` | Ratings, published reviews, reports, account trust, and verification workflows. |
 | `backend/templates/registration/` | Password-reset email and browser confirmation screens. |
 | `backend/tests/` | Pytest integration tests using PostgreSQL. |
 
@@ -41,3 +43,7 @@ Development settings read `.env`, use `petstop_dev` by default, and connect as `
 The [Module 2 ER diagram](MODULE_2_DATA_MODEL.md) documents the shared tables, foreign keys, and indexes. Public views query approved profiles and listings. The business views scope their queries to organizations where the account has a membership, and lock records during submission and editing. Django Admin provides the initial publication queue. Inquiry history uses participant-scoped endpoints and append-only messages and status events.
 
 Photos are decoded, resized and re-encoded as WebP before storage. A Django endpoint checks publication status or an authorized relationship before serving each file. Store development files in the ignored `media/` directory or set `PETSTOP_MEDIA_ROOT` locally.
+
+## Reputation and verification
+
+Reviews and criterion scores are normalized against the shared provider and category tables. PostgreSQL derives public aggregates from published reviews. Case services apply validation, transactions and row locks, while Django Admin records moderation and verification decisions. Private evidence is outside gallery storage and has a scope-checked download endpoint. The [Module 3 design](MODULE_3_REPUTATION.md) covers provenance, the ranking formula, and the decision workflows.

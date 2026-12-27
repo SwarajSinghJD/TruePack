@@ -9,6 +9,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.viewsets import ReadOnlyModelViewSet
+from reputation.queries import organic_order
 
 from .models import AdoptionListing, Breed, City, Listing, Locality, ProviderCategory, SavedProvider, provider_search_vector
 from .queries import DiscoveryPagination, published_listings, published_providers, with_breed
@@ -21,7 +22,9 @@ class ProviderFilters(serializers.Serializer):
     city = serializers.SlugField(required=False)
     locality = serializers.SlugField(required=False)
     breed = serializers.SlugField(required=False)
-    sort = serializers.ChoiceField(choices=["relevance", "newest", "name"], required=False)
+    min_rating = serializers.DecimalField(max_digits=2, decimal_places=1, min_value=1, max_value=5, required=False)
+    verified_business = serializers.BooleanField(required=False)
+    sort = serializers.ChoiceField(choices=["relevance", "top_rated", "most_reviewed", "newest", "name"], required=False)
 
 
 class AdoptionFilters(serializers.Serializer):
@@ -84,6 +87,10 @@ class ProviderViewSet(ReadOnlyModelViewSet):
                 queryset = queryset.filter(**{field: values[param]})
         if values.get("breed"):
             queryset = with_breed(queryset, values["breed"])
+        if "min_rating" in values:
+            queryset = queryset.filter(average_rating__gte=values["min_rating"])
+        if values.get("verified_business"):
+            queryset = queryset.filter(business_verified=True)
         if values.get("q"):
             search = SearchQuery(values["q"], config="simple", search_type="websearch")
             vector = provider_search_vector()
@@ -92,6 +99,10 @@ class ProviderViewSet(ReadOnlyModelViewSet):
                 return queryset.alias(rank=SearchRank(vector, search)).order_by("-rank", "pk")
         if values.get("sort") == "name":
             return queryset.order_by(Lower("name"), "pk")
+        if values.get("sort") == "top_rated":
+            return organic_order(queryset)
+        if values.get("sort") == "most_reviewed":
+            return queryset.order_by("-review_count", "pk")
         return queryset.order_by("-created_at", "pk")
 
     @extend_schema(parameters=[ProviderFilters])

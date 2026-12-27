@@ -61,6 +61,12 @@ class ProviderSerializer(serializers.ModelSerializer):
     locality = LocalitySerializer()
     breeds = BreedSerializer(many=True)
     images = ImageSerializer(many=True)
+    average_rating = serializers.FloatField(allow_null=True, read_only=True, default=None)
+    review_count = serializers.IntegerField(read_only=True, default=0)
+    latest_review_at = serializers.DateTimeField(allow_null=True, read_only=True, default=None)
+    business_verified = serializers.BooleanField(read_only=True, default=False)
+    documents_verified = serializers.BooleanField(read_only=True, default=False)
+    breeder_compliance_verified = serializers.BooleanField(read_only=True, default=False)
 
     class Meta:
         model = ProviderProfile
@@ -68,12 +74,23 @@ class ProviderSerializer(serializers.ModelSerializer):
             "id", "name", "description", "category", "locality", "breeds", "images",
             "contact_email", "contact_phone", "website", "address", "experience_years",
             "breeding_practices", "health_screening", "documentation", "is_demo",
+            "average_rating", "review_count", "latest_review_at", "business_verified",
+            "documents_verified", "breeder_compliance_verified",
         ]
 
 
 class BusinessProviderSerializer(ProviderSerializer):
+    publicly_visible = serializers.SerializerMethodField()
+
     class Meta(ProviderSerializer.Meta):
-        fields = [*ProviderSerializer.Meta.fields, "status", "review_note", "organization_id"]
+        fields = [*ProviderSerializer.Meta.fields, "status", "review_note", "organization_id", "publicly_visible"]
+
+    def get_publicly_visible(self, profile) -> bool:
+        from .queries import visible_providers
+
+        if hasattr(profile, "publicly_visible"):
+            return profile.publicly_visible
+        return visible_providers().filter(pk=profile.pk).exists()
 
 
 class ProviderInput(serializers.ModelSerializer):

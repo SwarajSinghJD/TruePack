@@ -24,10 +24,16 @@ export type Provider = {
   health_screening: string
   documentation: string
   is_demo: boolean
+  average_rating: number | null
+  review_count: number
+  latest_review_at: string | null
+  business_verified: boolean
+  documents_verified: boolean
+  breeder_compliance_verified: boolean
 }
 export type PublicationStatus = 'draft' | 'pending' | 'approved' | 'rejected' | 'suspended'
 export type Publication = { status: PublicationStatus; review_note: string }
-export type BusinessProvider = Provider & Publication & { organization_id: number }
+export type BusinessProvider = Provider & Publication & { organization_id: number; publicly_visible: boolean }
 export type Availability = 'available' | 'on_hold' | 'adopted'
 export type Animal = {
   species: Species; breed: Breed | null; age_months: number | null
@@ -54,14 +60,14 @@ export type InquiryDetail = Inquiry & {
 }
 export type Page<T> = { count: number; next: string | null; previous: string | null; results: T[] }
 
-export function useDiscovery<T>(path: string | null) {
+export function useEndpoint<T>(path: string | null) {
   const [refresh, setRefresh] = useState(0)
   const [result, setResult] = useState<{ path: string; data?: T; error?: string }>()
 
   useEffect(() => {
     if (!path) return
     const controller = new AbortController()
-    request<T>(`/discovery${path}`, { signal: controller.signal }).then(
+    request<T>(path, { signal: controller.signal }).then(
       (data) => {
         if (!controller.signal.aborted) setResult({ path, data })
       },
@@ -77,6 +83,10 @@ export function useDiscovery<T>(path: string | null) {
     data: current?.data, error: current?.error, loading: Boolean(path && !current),
     reload: () => setRefresh((value) => value + 1),
   }
+}
+
+export function useDiscovery<T>(path: string | null) {
+  return useEndpoint<T>(path === null ? null : `/discovery${path}`)
 }
 
 export const changeDiscovery = <T,>(path: string, method: 'POST' | 'PATCH' | 'PUT' | 'DELETE', body?: object) =>

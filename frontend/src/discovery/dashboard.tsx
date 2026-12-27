@@ -43,6 +43,7 @@ export function ConsumerDashboard() {
     <div className="dashboard-links">
       <Link to="/dashboard/saved"><h2>Saved providers</h2><p>Return to the providers you saved.</p></Link>
       <Link to="/dashboard/inquiries"><h2>Your inquiries</h2><p>Read replies and follow your inquiries.</p></Link>
+      <Link to="/dashboard/trust"><h2>Trust and reviews</h2><p>Verify your email and track reviews and identity requests.</p></Link>
       <Link to="/profile"><h2>Your profile</h2><p>Edit your account details.</p></Link>
     </div>
   </>
@@ -231,7 +232,8 @@ export function BusinessProfilePage() {
     <Link className="text-link" to="/business">Business dashboard ↗</Link>
     <PageHeading title={business.name} intro={`${business.category.name} · ${business.locality.name}`} />
     <ReviewPanel publication={business} path={path} reload={profile.reload}>
-      {business.status === 'approved' && <Link className="secondary" to={`/providers/${business.id}`}>View public profile</Link>}
+      {business.publicly_visible && <Link className="secondary" to={`/providers/${business.id}`}>View public profile</Link>}
+      <Link className="secondary" to={`/business/${business.id}/trust`}>Reviews and verification</Link>
     </ReviewPanel>
     {catalog.error && <Failure message={catalog.error} retry={catalog.reload} />}
     {catalog.data && canEdit(business.status) && <section className="content-card dashboard-section"><h2>Edit business profile</h2>
@@ -336,7 +338,7 @@ export function BusinessListingPage() {
     <Link className="text-link" to={`/business/${profile.id}`}>{profile.name} ↗</Link>
     <PageHeading title={record?.title ?? 'Add a listing'} />
     {record && <ReviewPanel publication={record} path={path} reload={listing.reload}>
-      {record.status === 'approved' && profile.status === 'approved' &&
+      {record.status === 'approved' && profile.publicly_visible &&
         <Link className="secondary" to={`/listings/${record.id}`}>View public listing</Link>}
     </ReviewPanel>}
     {editable && <section className="content-card dashboard-section">

@@ -14,8 +14,8 @@ from rest_framework.exceptions import PermissionDenied, Throttled
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
-from .models import AdoptionListing, Inquiry, InquiryEvent, Listing, ProviderProfile, PublicationStatus
-from .queries import DiscoveryPagination, member_organizations
+from .models import AdoptionListing, Inquiry, InquiryEvent, Listing, PublicationStatus
+from .queries import DiscoveryPagination, member_organizations, visible_providers
 from .serializers import (
     InquiryDetailSerializer, InquiryEventInput, InquiryEventSerializer, InquiryInput, InquirySerializer,
 )
@@ -65,8 +65,8 @@ class InquiryViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, GenericVi
         # Serialize each sender's submissions so concurrent requests cannot bypass the daily cap.
         get_user_model().objects.select_for_update().get(pk=user.pk)
         profile = generics.get_object_or_404(
-            ProviderProfile.objects.select_for_update(),
-            pk=data["provider_id"], status=PublicationStatus.APPROVED,
+            visible_providers().select_for_update(of=("self",)),
+            pk=data["provider_id"],
         )
         if member_organizations(user).filter(organization_id=profile.organization_id).exists():
             raise serializers.ValidationError("You cannot send an inquiry to your own business.")

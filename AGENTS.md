@@ -6,4 +6,4 @@
 - Keep secrets in environment variables or ignored local environment files. Use separate PostgreSQL logins for development and testing. Keep the pytest database explicitly disposable and independent of development configuration.
 - Preserve Django session authentication and enforce CSRF on all state-changing browser requests, including anonymous authentication endpoints. Apply both capability and object-level checks wherever a user can act on someone else’s resources.
 - For each milestone, summarize the implementation and limits, include verification commands and a short practical exercise, and suggest a Git commit message. Update the project documentation with progress and findings.
-- Obtain approval after Module 1 before beginning Module 2.
+- Obtain approval before beginning the next roadmap module.

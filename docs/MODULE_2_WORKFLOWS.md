@@ -8,6 +8,8 @@
 4. Add a listing as the provider. Use a shelter, adoption centre, or welfare profile to create an adoption listing. Add its animal details and photo. Submit it and approve it from **Discovery → Listings**. Edits to approved content return it to draft. Adoption availability can be updated separately while keeping the current publication state.
 5. Sign in as the consumer and inquire from the provider or listing. As the business, open **Inquiry inbox**, respond and change the status. Reopen the consumer inquiry to see the messages and status events. Open inquiries are unique per sender and target until closed. The API limits attempts and payloads.
 
+The breeder exercise uses the local development preview. Public breeder discovery follows the [commercial launch requirements](BREEDER_LAUNCH_REQUIREMENTS.md).
+
 ## Inspect the API and database
 
 - In Swagger, start with `GET /api/v1/discovery/catalog/`. Then try the provider endpoint with `category=breeders&breed=golden-retriever&city=pune`. Inspect the pagination envelope and change the sort. Compare the public list with `GET /api/v1/discovery/business/providers/` while signed in.

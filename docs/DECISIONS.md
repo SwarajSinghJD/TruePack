@@ -29,3 +29,9 @@ Django generates and validates reset tokens using its built-in password-reset fl
 Use one public profile per organization and one primary category per profile. Use one listing table with adoption or service details. Approval governs whether each item is visible. Staff approval concerns publication. Reputation and verification remain separate concepts.
 
 Use PostgreSQL full-text search and normalized geo and breed filters. Keep comparison selections in the browser and fetch current approved profile data when comparing. Store saved providers and inquiry histories against the authenticated account in PostgreSQL.
+
+## Reputation and verification
+
+Review eligibility uses verified email, organization membership checks, submission limits, and staff moderation. Attach a platform exchange only when the consumer’s inquiry received a reply. Stronger provenance requires private evidence and a staff decision. Use published reviews for actual averages and a fixed-prior weighted score for organic ranking.
+
+Identity, business, supporting documents, and breeder compliance have distinct verification scopes and expiries. Keep evidence out of public media storage. The commercial breeder gate requires current business and compliance approvals and defaults to disabled in public settings.

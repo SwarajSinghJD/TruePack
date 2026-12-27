@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import type { Listing, Page, Photo, Provider } from './api'
 import { availabilityLabels } from './api'
+import { RatingLine } from '../reputation/labels'
 
 export const photos = {
   breeder: '/photos/golden-retriever.webp',
@@ -93,6 +94,8 @@ export function ProviderCard({ provider }: { provider: Provider }) {
     <div className="result-body">
       <p className="category-label">{provider.category.name}{provider.is_demo && ' · Demo'}</p>
       <h2><Link to={`/providers/${provider.id}`}>{provider.name}</Link></h2>
+      <RatingLine average={provider.average_rating} count={provider.review_count} />
+      {provider.business_verified && <span className="status-pill">Business information verified</span>}
       <p>{provider.locality.name}, {provider.locality.city.name}</p>
       <p className="clamp">{provider.description}</p>
       {provider.breeds.length > 0 && <p className="small-copy">{provider.breeds.map((breed) => breed.name).join(' · ')}</p>}

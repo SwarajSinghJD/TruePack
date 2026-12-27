@@ -20,6 +20,7 @@ INSTALLED_APPS = [
     "accounts.apps.AccountsConfig",
     "core",
     "discovery",
+    "reputation",
 ]
 
 MIDDLEWARE = [
@@ -67,6 +68,9 @@ USE_I18N = True
 USE_TZ = True
 STATIC_URL = "/static/"
 MEDIA_ROOT = ROOT_DIR / "media"
+PETSTOP_PRIVATE_MEDIA_ROOT = ROOT_DIR / "private-media"
+PETSTOP_LOCAL_BREEDER_PREVIEW = False
+PETSTOP_ENABLE_COMMERCIAL_BREEDERS = False
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 SESSION_COOKIE_HTTPONLY = True
@@ -96,6 +100,10 @@ SPECTACULAR_SETTINGS = {
         "ListingKind": [("adoption", "Adoption"), ("service", "Service or products")],
         "InquiryState": [("new", "New"), ("in_progress", "In progress"), ("closed", "Closed")],
         "InquiryEventKind": [("message", "Message"), ("status", "Status change")],
+        "ReviewPublicationStatus": "reputation.models.ContentStatus",
+        "ReviewReportStatus": [("open", "Open"), ("upheld", "Upheld"), ("dismissed", "Dismissed")],
+        "VerificationStatus": "reputation.models.VerificationStatus",
+        "VerificationKind": "reputation.models.VerificationKind",
     },
     "SWAGGER_UI_DIST": "SIDECAR",
     "SWAGGER_UI_FAVICON_HREF": "SIDECAR",

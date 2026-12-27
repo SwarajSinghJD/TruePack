@@ -8,9 +8,9 @@ Pune is the initial launch market. Discovery and provider data should accommodat
 
 | Person | Capabilities |
 | --- | --- |
-| Consumer | Register, manage a profile, discover and compare providers, save providers, inquire, and register a business. Consumer reviews follow in Module 3. |
-| Business or organization owner | Manage their own organization and listings through membership and object-level permissions. Public visibility depends on staff publication approval. |
-| Moderator | Exercise specifically assigned moderation capabilities. Future modules define review, provider, and verification workflows. |
+| Consumer | Register, discover and compare providers, save providers, inquire, and submit an eligible experience review or a report. |
+| Business or organization owner | Manage their organization and listings, reply to reviews, and submit evidence for verification. |
+| Moderator | Review publication, resolve reports, and record decisions within assigned permissions. |
 | Administrator | Access Django Admin as authorized staff. Django permissions determine which management actions are available. |
 
 ## Reputation and revenue
@@ -24,3 +24,7 @@ React and Django run locally, the API checks PostgreSQL connectivity, registrati
 ## Module 2 acceptance
 
 Consumers can discover all 11 categories, filter by location or breed, view providers and adoption animals, save and compare profiles, and send inquiries. Business users can maintain their organizations and listings, upload photographs, submit for approval, and respond to inquiries. Staff approve, reject, suspend, or restore content in Django Admin. Breeder practices and documentation are self-reported. Adoption uses a contact and inquiry workflow.
+
+## Module 3 acceptance
+
+Email-confirmed consumers can submit experience reviews and report suspicious content. Published reviews support category-specific scores, distribution, an arithmetic mean, and confidence-adjusted organic sorting. Businesses can respond through staff moderation, while reviewers and verification applicants can share supporting documents privately. Staff actions and expiry affect the relevant public signals. Consumer ratings, verified information, and any future paid placement are independent.

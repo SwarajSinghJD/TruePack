@@ -31,7 +31,7 @@ def session(account):
     return client
 
 
-def provider(name, category="breeders", state=STATUS.APPROVED, locality="baner", owner=None):
+def provider(name, category="veterinary", state=STATUS.APPROVED, locality="baner", owner=None):
     profile = ProviderProfile.objects.create(
         organization=Organization.objects.create(name=name), name=name,
         category=ProviderCategory.objects.get(slug=category), status=state,
@@ -59,9 +59,11 @@ def moderation(admin_client, model, item, action):
     item.refresh_from_db()
 
 
-def test_catalog_search_breed_location_ordering_and_pagination(client):
+def test_catalog_search_breed_location_ordering_and_pagination(client, settings):
+    settings.DEBUG = True
+    settings.PETSTOP_LOCAL_BREEDER_PREVIEW = True
     assert len(client.get(f"{ROOT}/catalog/").json()["categories"]) == 11
-    first = provider("Arbor Dogs")
+    first = provider("Arbor Dogs", category="breeders")
     second = provider("Birch Dogs", locality="aundh")
     first.breeds.add(Breed.objects.get(slug="golden-retriever"))
     first.breeds.add(Breed.objects.get(slug="labrador"))
