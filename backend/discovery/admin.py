@@ -56,16 +56,19 @@ class ModerationAdmin(admin.ModelAdmin):
         if self.model is Listing and target == PublicationStatus.APPROVED:
             rows = rows.filter(provider__status=PublicationStatus.APPROVED)
         with transaction.atomic():
-            ids = list(rows.order_by("pk").select_for_update(of=("self",)).values_list("pk", flat=True))
+            selected = list(rows.order_by("pk").select_for_update(of=("self",)))
+            ids = [item.pk for item in selected]
             updated_at = timezone.now()
             count = self.model.objects.filter(pk__in=ids).update(
                 status=target, review_note=note, updated_at=updated_at,
             )
+            for item in selected:
+                self.log_change(request, item, f"Publication changed from {source} to {target}.")
             if self.model is Listing and target == PublicationStatus.APPROVED:
-                for listing_id, provider_id in Listing.objects.filter(pk__in=ids).values_list("pk", "provider_id"):
+                for item in selected:
                     record_event(
-                        AnalyticsEvent.Kind.LISTING_APPROVED, identity=(listing_id, updated_at.isoformat()),
-                        at=updated_at, provider_id=provider_id,
+                        AnalyticsEvent.Kind.LISTING_APPROVED, identity=(item.pk, updated_at.isoformat()),
+                        at=updated_at, provider_id=item.provider_id,
                     )
         self.message_user(request, f"Moved {count} item(s) to {target}.", messages.SUCCESS)
 

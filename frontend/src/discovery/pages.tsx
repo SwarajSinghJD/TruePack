@@ -2,11 +2,11 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { errorMessage } from '../api'
-import { availabilityLabels, changeDiscovery, useDiscovery } from './api'
+import { availabilityLabels, changeDiscovery, discoveryCategories, useDiscovery } from './api'
 import type { Catalog, Inquiry, Listing, Page, Provider } from './api'
 import {
   CompareButton, Failure, Gallery, ListingCard, Loading, PageHeading, Pager, ProviderCard,
-  SignInLink, photos, providerPhoto, useComparison, usePageTitle,
+  SignInLink, providerPhoto, useComparison, usePageTitle,
 } from './shared'
 import { SponsoredSection, searchObservation, useObservation } from '../monetization/tracking'
 import { RatingLine, VerificationBadges } from '../reputation/labels'
@@ -38,7 +38,7 @@ export function DiscoveryHome() {
       <div className="hero-content">
         <p className="category-label hero-location"><span aria-hidden="true" /> Pune, India</p>
         <h1>Find the right people<br className="hero-break" /> for your pet.</h1>
-        <p className="hero-copy">Discover breeders, meet adoptable animals, and find care for every stage of life.</p>
+        <p className="hero-copy">Meet adoptable animals, discover local providers, and find care for every stage of life.</p>
         <form className="hero-search" aria-label="Search pet providers" onSubmit={search}>
           <input name="q" aria-label="Search providers" placeholder="Search by name or service" />
           <select aria-label="City" name="city" defaultValue="">
@@ -48,11 +48,14 @@ export function DiscoveryHome() {
           <button className="button" type="submit">Search <span aria-hidden="true">↗</span></button>
         </form>
         <div className="hero-links">
-          <Link className="text-link" to="/categories/breeders">Find a breeder</Link>
           <Link className="text-link" to="/adoptions">Explore adoption</Link>
         </div>
       </div>
-      <img className="hero-photo" src={photos.breeder} alt="Golden retriever in a sunlit garden" fetchPriority="high" />
+      <aside className="hero-shortcuts" aria-label="Explore pet care in Pune">
+        <Link to="/categories/veterinary"><strong>Veterinary care</strong><span>Find clinics and hospitals ↗</span></Link>
+        <Link to="/categories/grooming"><strong>Grooming</strong><span>Find local grooming services ↗</span></Link>
+        <Link to="/categories/boarding"><strong>Boarding</strong><span>Explore overnight care ↗</span></Link>
+      </aside>
     </section>
     <section className="home-categories" aria-labelledby="categories-heading">
       <div className="section-heading">
@@ -62,7 +65,7 @@ export function DiscoveryHome() {
       {catalog.loading && <Loading>Loading categories…</Loading>}
       {catalog.error && <Failure message={catalog.error} retry={catalog.reload} />}
       <div className="category-grid">
-        {catalog.data?.categories.map((category) =>
+        {catalog.data && discoveryCategories(catalog.data).map((category) =>
           <Link className="category-card" to={`/categories/${category.slug}`} key={category.id}>
             <span className="category-mark" aria-hidden="true">{categoryMarks[category.slug] ?? '·'}</span>
             <span>{category.name}</span><span className="category-arrow" aria-hidden="true">↗</span>
@@ -73,11 +76,9 @@ export function DiscoveryHome() {
     <SponsoredSection query="surface=home" />
     <section className="feature-grid" aria-label="Adoption and care">
       <Link className="feature-card" to="/adoptions">
-        <img src={photos.adoption} alt="A person holding a young dog" loading="lazy" />
         <div><h2>Meet adoptable animals</h2><p>Browse animal profiles and contact shelters.</p><span aria-hidden="true">↗</span></div>
       </Link>
       <Link className="feature-card" to="/categories/veterinary">
-        <img src={photos.veterinary} alt="A kitten being examined at a veterinary clinic" loading="lazy" />
         <div><h2>Find veterinary care</h2><p>Explore clinics and hospitals near you.</p><span aria-hidden="true">↗</span></div>
       </Link>
     </section>
@@ -100,7 +101,7 @@ function SearchFilters({ catalog, params, category, onSubmit }: {
     <label>Search providers<input name="q" placeholder="Name or service" defaultValue={params.get('q') ?? ''} maxLength={120} /></label>
     {!category && <label>Category<select name="category" defaultValue={params.get('category') ?? ''}>
       <option value="">All categories</option>
-      {catalog.categories.map((item) => <option value={item.slug} key={item.id}>{item.name}</option>)}
+      {discoveryCategories(catalog).map((item) => <option value={item.slug} key={item.id}>{item.name}</option>)}
     </select></label>}
     <label>City<select name="city" value={city} onChange={(event) => { setCity(event.target.value); setLocality('') }}>
       <option value="">All cities</option>
@@ -139,7 +140,7 @@ export function SearchPage() {
   const requestParams = new URLSearchParams(params)
   if (category) requestParams.set('category', category)
   const results = useDiscovery<Page<Provider>>(`/providers/?${requestParams}`)
-  const match = catalog.data?.categories.find((item) => item.slug === category)
+  const match = catalog.data && discoveryCategories(catalog.data).find((item) => item.slug === category)
   const firstPage = !params.has('page') || params.get('page') === '1'
   const surface = requestParams.has('city') && requestParams.has('locality') ? 'locality'
     : requestParams.has('category') ? 'category' : 'search'

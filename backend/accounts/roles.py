@@ -1,10 +1,14 @@
+from django.apps import apps as registry
+
+
 GROUP_PERMISSIONS = {
     "Moderators": "access_moderation",
     "Administrators": "view_user",
 }
 
 
-def provision_groups(sender, using, apps, **kwargs):
+def provision_groups(sender, using, apps=None, **kwargs):
+    apps = apps or registry
     try:
         apps.get_model("accounts", "User")
     except LookupError:

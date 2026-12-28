@@ -23,6 +23,10 @@ def provider_cards(queryset=None):
     return queryset.select_related("category", "locality__city").prefetch_related("breeds", "images")
 
 
+def breeder_discovery_enabled():
+    return (settings.DEBUG and settings.PETSTOP_LOCAL_BREEDER_PREVIEW) or settings.PETSTOP_ENABLE_COMMERCIAL_BREEDERS
+
+
 def visible_providers():
     queryset = with_verification_flags(ProviderProfile.objects.filter(status=PublicationStatus.APPROVED))
     if settings.DEBUG and settings.PETSTOP_LOCAL_BREEDER_PREVIEW:

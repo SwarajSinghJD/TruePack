@@ -1,16 +1,39 @@
-import { useEffect, useState } from 'react'
+import { Component, lazy, Suspense, useEffect, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { api, ApiError, errorMessage } from './api'
 import type { Profile } from './api'
 import { AdoptionPage, ComparePage, DiscoveryHome, ListingPage, ProviderPage, SearchPage } from './discovery/pages'
-import {
-  BusinessDashboard, BusinessListingPage, BusinessProfilePage, ConsumerDashboard, InquiryDetailPage,
-  InquiryListPage, NewBusiness, SavedPage,
-} from './discovery/dashboard'
 import { ComparisonState, Loading, useComparison, usePageTitle } from './discovery/shared'
-import { BusinessMetricsPage } from './monetization/dashboard'
-import { AccountTrustPage, BusinessTrustPage, VerifyEmailPage } from './reputation/dashboard'
+
+const loadDashboard = () => import('./discovery/dashboard')
+const loadTrust = () => import('./reputation/dashboard')
+const BusinessDashboard = lazy(() => loadDashboard().then((page) => ({ default: page.BusinessDashboard })))
+const BusinessListingPage = lazy(() => loadDashboard().then((page) => ({ default: page.BusinessListingPage })))
+const BusinessProfilePage = lazy(() => loadDashboard().then((page) => ({ default: page.BusinessProfilePage })))
+const ConsumerDashboard = lazy(() => loadDashboard().then((page) => ({ default: page.ConsumerDashboard })))
+const InquiryDetailPage = lazy(() => loadDashboard().then((page) => ({ default: page.InquiryDetailPage })))
+const InquiryListPage = lazy(() => loadDashboard().then((page) => ({ default: page.InquiryListPage })))
+const NewBusiness = lazy(() => loadDashboard().then((page) => ({ default: page.NewBusiness })))
+const SavedPage = lazy(() => loadDashboard().then((page) => ({ default: page.SavedPage })))
+const AccountTrustPage = lazy(() => loadTrust().then((page) => ({ default: page.AccountTrustPage })))
+const BusinessTrustPage = lazy(() => loadTrust().then((page) => ({ default: page.BusinessTrustPage })))
+const VerifyEmailPage = lazy(() => loadTrust().then((page) => ({ default: page.VerifyEmailPage })))
+const BusinessMetricsPage = lazy(() => import('./monetization/dashboard').then((page) => ({ default: page.BusinessMetricsPage })))
+
+class RouteErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  render() {
+    return this.state.failed
+      ? <div role="alert" className="state-box">This page couldn’t load. <button className="text-link" onClick={() => window.location.reload()}>Reload page</button></div>
+      : this.props.children
+  }
+}
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   usePageTitle(title)
@@ -20,23 +43,6 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
       {children}
     </section>
   )
-}
-
-function ServiceStatus() {
-  const [health, setHealth] = useState('Checking the API…')
-
-  useEffect(() => {
-    const controller = new AbortController()
-    api.health(controller.signal).then(
-      () => setHealth('API and database connected'),
-      () => {
-        if (!controller.signal.aborted) setHealth('API or database unavailable')
-      },
-    )
-    return () => controller.abort()
-  }, [])
-
-  return <p className="health" role="status">{health}</p>
 }
 
 function AccountForm({
@@ -272,6 +278,7 @@ function Application() {
         </nav>
       </header>
       <main id="main" tabIndex={-1}>
+        <RouteErrorBoundary><Suspense fallback={<Loading />}>
         <Routes>
           <Route path="/" element={<DiscoveryHome />} />
           <Route path="/search" element={<SearchPage />} />
@@ -313,10 +320,10 @@ function Application() {
           } />
           <Route path="*" element={<Panel title="Page not found"><Link className="text-link" to="/">Return home</Link></Panel>} />
         </Routes>
+        </Suspense></RouteErrorBoundary>
       </main>
       <footer className="site-footer">
         <Link className="brand" to="/">True<span>Pack</span></Link>
-        <ServiceStatus />
       </footer>
     </>
   )

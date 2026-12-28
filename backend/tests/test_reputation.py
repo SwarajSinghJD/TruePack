@@ -13,7 +13,7 @@ from PIL import Image
 
 from discovery.models import Inquiry, InquiryEvent, Listing, PublicationStatus, ServiceOffering
 from reputation.models import (
-    ContentStatus, EmailVerification, ModerationAction, RatingCriterion, Review, ReviewComponent, ReviewReport,
+    ContentStatus, EmailVerification, ModerationAction, PrivateEvidenceAccess, RatingCriterion, Review, ReviewComponent, ReviewReport,
     ReviewResponse, VerificationKind, VerificationRequest, VerificationStatus,
 )
 
@@ -203,7 +203,12 @@ def test_private_evidence_requires_owner_or_authorized_staff(settings, tmp_path,
     response = author.get(url)
     assert response["Content-Disposition"].startswith("attachment;")
     assert "no-store" in response["Cache-Control"]
-    assert admin_client.get(url).status_code == 200
+    assert response.content.startswith(b"RIFF")
+    response = admin_client.get(url)
+    assert response.status_code == 200
+    events = list(PrivateEvidenceAccess.objects.order_by("pk"))
+    assert [event.staff_access for event in events] == [False, True]
+    assert all(event.document_id == uploaded.json()["id"] for event in events)
     review = Review.objects.get(pk=review_id)
     assert decide(admin_client, "review", review, "confirm_evidence").status_code == 302
     assert review.provenance == Review.Provenance.EVIDENCE_REVIEWED

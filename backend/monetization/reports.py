@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 from django.db import connection
-from django.db.models import Avg, Count, Exists, OuterRef, Q
+from django.db.models import Avg, Case, Count, Exists, OuterRef, Q, Subquery, Value, When
 from django.db.models.functions import TruncWeek
 from django.utils import timezone
 
@@ -43,15 +43,16 @@ def ratio(successes, total):
 
 
 def effective_plan(provider, now):
-    subscription = ProviderSubscription.objects.select_related("plan").filter(
+    subscription = ProviderSubscription.objects.filter(
         organization_id=provider.organization_id, enabled=True, starts_at__lte=now,
-    ).filter(Q(ends_at__isnull=True) | Q(ends_at__gt=now)).first()
-    if subscription and (
-        not subscription.plan.welfare_only
-        or (subscription.welfare_eligibility_confirmed and provider.category.slug in WELFARE_CATEGORIES)
-    ):
-        return subscription.plan
-    return SubscriptionPlan.objects.get(code="basic")
+    ).filter(Q(ends_at__isnull=True) | Q(ends_at__gt=now))
+    eligible = Q(plan__welfare_only=False)
+    if provider.category.slug in WELFARE_CATEGORIES:
+        eligible |= Q(welfare_eligibility_confirmed=True)
+    assigned = subscription.filter(eligible).values("plan_id")
+    return SubscriptionPlan.objects.filter(Q(code="basic") | Q(pk=Subquery(assigned))).order_by(
+        Case(When(code="basic", then=Value(1)), default=Value(0)),
+    ).first()
 
 
 def provider_metrics(provider):

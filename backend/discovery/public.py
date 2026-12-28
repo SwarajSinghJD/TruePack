@@ -15,7 +15,10 @@ from monetization.models import AnalyticsEvent
 from reputation.queries import organic_order
 
 from .models import AdoptionListing, Breed, City, Listing, Locality, ProviderCategory, SavedProvider, provider_search_vector
-from .queries import DiscoveryPagination, published_listings, published_providers, with_breed
+from .queries import (
+    DiscoveryPagination, breeder_discovery_enabled, published_listings, published_providers, visible_providers,
+    with_breed,
+)
 from .serializers import CatalogSerializer, ListingSerializer, ProviderSerializer
 
 
@@ -47,6 +50,19 @@ def filter_providers(queryset, values):
         search = SearchQuery(values["q"], config="simple", search_type="websearch")
         queryset = queryset.alias(search=vector, rank=SearchRank(vector, search)).filter(search=search)
     return queryset
+
+
+def order_providers(queryset, values):
+    sort = values.get("sort", "relevance")
+    if values.get("q") and sort == "relevance":
+        return queryset.order_by("-rank", "pk")
+    if sort == "name":
+        return queryset.order_by(Lower("name"), "pk")
+    if sort == "top_rated":
+        return organic_order(queryset)
+    if sort == "most_reviewed":
+        return queryset.order_by("-review_count", "pk")
+    return queryset.order_by("-created_at", "pk")
 
 
 class AdoptionFilters(serializers.Serializer):
@@ -84,6 +100,7 @@ class CatalogView(APIView):
             "cities": City.objects.all(),
             "localities": Locality.objects.select_related("city"),
             "breeds": Breed.objects.all(),
+            "breeder_discovery_enabled": breeder_discovery_enabled(),
         }
         return Response(CatalogSerializer(catalog).data)
 
@@ -99,23 +116,24 @@ class ProviderViewSet(ReadOnlyModelViewSet):
         queryset = published_providers()
         if self.action != "list":
             return queryset
+        values = self.list_filters()
+        return order_providers(filter_providers(queryset, values), values)
+
+    def list_filters(self):
         filters = ProviderFilters(data=self.request.query_params)
         filters.is_valid(raise_exception=True)
-        values = filters.validated_data
-        queryset = filter_providers(queryset, values)
-        if values.get("q") and values.get("sort", "relevance") == "relevance":
-            return queryset.order_by("-rank", "pk")
-        if values.get("sort") == "name":
-            return queryset.order_by(Lower("name"), "pk")
-        if values.get("sort") == "top_rated":
-            return organic_order(queryset)
-        if values.get("sort") == "most_reviewed":
-            return queryset.order_by("-review_count", "pk")
-        return queryset.order_by("-created_at", "pk")
+        return filters.validated_data
 
     @extend_schema(parameters=[ProviderFilters])
     def list(self, request, *args, **kwargs):
-        return super().list(request, *args, **kwargs)
+        values = self.list_filters()
+        if "min_rating" in values or values.get("sort") in {"top_rated", "most_reviewed"}:
+            return super().list(request, *args, **kwargs)
+        matching = order_providers(filter_providers(visible_providers(), values), values)
+        ids = self.paginate_queryset(matching.values_list("pk", flat=True))
+        cards = {profile.pk: profile for profile in published_providers().filter(pk__in=ids)}
+        results = [cards[pk] for pk in ids if pk in cards]
+        return self.get_paginated_response(self.get_serializer(results, many=True).data)
 
     @extend_schema(parameters=[CompareFilters], responses=ProviderSerializer(many=True), filters=False)
     @action(detail=False, pagination_class=None)

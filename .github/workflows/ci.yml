@@ -1,0 +1,123 @@
+name: TruePack CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, "feature/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: truepack-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  application:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PETSTOP_TEST_DB_PASSWORD: ci-disposable-postgres
+      PETSTOP_TEST_DB_HOST: 127.0.0.1
+      PETSTOP_SECRET_KEY: ci-only-django-check-93-no-production-secrets-keep-locally
+    services:
+      postgres:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_USER: petstop_test
+          POSTGRES_DB: postgres
+          POSTGRES_PASSWORD: ci-disposable-postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U petstop_test -d postgres"
+          --health-interval 5s
+          --health-timeout 4s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+            backend/requirements-browser.txt
+            deploy/requirements.txt
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install backend and build frontend
+        run: |
+          python -m pip install -r backend/requirements-dev.txt -r backend/requirements-browser.txt
+          npm --prefix frontend ci
+          npm --prefix frontend run build
+      - name: Django checks and PostgreSQL tests
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.test
+        run: |
+          python backend/manage.py check
+          python backend/manage.py makemigrations --check --dry-run
+          python backend/manage.py spectacular --validate --fail-on-warn --file "$RUNNER_TEMP/truepack-openapi.yml"
+          python -m pytest -q --ignore=backend/tests/test_browser.py
+      - name: Consumer, business and Admin through Chromium
+        env:
+          TRUEPACK_BROWSER_TESTS: "1"
+        run: |
+          python -m playwright install --with-deps chromium
+          python -m pytest -q backend/tests/test_browser.py
+      - name: Dependency advisories
+        run: |
+          npm --prefix frontend audit --audit-level=high
+          python -m pip install pip-audit==2.10.1
+          # ImageMath is absent from the upload pipeline. Remove this exception when Pillow ships a stable fix.
+          python -m pip_audit --no-deps -r backend/requirements.txt -r deploy/requirements.txt --ignore-vuln CVE-2026-137940
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      COMPOSE_FILE: deploy/compose.yml:deploy/compose.postgres.yml
+      COMPOSE_PROJECT_NAME: truepack-ci
+      TRUEPACK_HOST: truepack.localhost
+      TRUEPACK_BIND_ADDRESS: 127.0.0.1
+      TRUEPACK_INDEX_PUBLIC: "0"
+      PETSTOP_SECRET_KEY: test-only-container-secret-93-dedicated-to-ephemeral-ci-6w95
+      PETSTOP_DB_HOST: postgres
+      PETSTOP_DB_NAME: truepack_ci
+      PETSTOP_DB_USER: truepack_ci
+      PETSTOP_DB_PASSWORD: ci-only-runtime-password
+      TRUEPACK_DB_ADMIN_PASSWORD: ci-only-admin-password
+      TRUEPACK_DB_SSLMODE: disable
+      TRUEPACK_SMTP_HOST: smtp.example.test
+      TRUEPACK_SMTP_USER: ci-only
+      TRUEPACK_SMTP_PASSWORD: ci-only
+      PETSTOP_DEFAULT_FROM_EMAIL: ci@example.test
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build and validate isolated Compose stack
+        run: |
+          docker compose config --quiet
+          docker compose build
+          docker compose run --rm --no-deps --entrypoint caddy edge validate --config /etc/caddy/Caddyfile --adapter caddyfile
+          docker compose up -d --wait postgres
+          docker compose run --rm api python manage.py check --deploy --fail-level WARNING
+          docker compose run --rm api python manage.py migrate --noinput
+          docker compose run --rm api python manage.py collectstatic --noinput
+          docker compose up -d --wait
+      - name: Validate production gates and HTTPS through loopback
+        run: |
+          curl --fail --silent --insecure --resolve truepack.localhost:443:127.0.0.1 https://truepack.localhost/api/v1/health/ | grep -q '"status":"ok"'
+          curl --fail --silent --insecure --resolve truepack.localhost:443:127.0.0.1 https://truepack.localhost/ | grep -q 'noindex, follow'
+          curl --fail --silent --insecure --resolve truepack.localhost:443:127.0.0.1 https://truepack.localhost/api/v1/monetization/sponsored/?surface=home | grep -qx '\[\]'
+          test "$(curl --silent --insecure --output /dev/null --write-out '%{http_code}' --resolve truepack.localhost:443:127.0.0.1 https://truepack.localhost/internal/readyz/)" = 404
+      - name: Clean isolated containers
+        if: always()
+        run: docker compose down --volumes --remove-orphans

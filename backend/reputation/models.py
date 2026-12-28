@@ -6,6 +6,13 @@ from django.db import models
 from .storage import PrivateEvidenceStorage
 
 
+class PrivateEvidenceAccess(models.Model):
+    document_id = models.PositiveBigIntegerField()
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    staff_access = models.BooleanField()
+    accessed_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+
 class EmailVerification(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="reputation_email")
     email = models.EmailField()

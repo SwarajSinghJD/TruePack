@@ -5,7 +5,14 @@ export type Reference = { id: number; slug: string; name: string }
 export type Locality = Reference & { city: Reference }
 export type Species = 'dog' | 'cat' | 'other'
 export type Breed = Reference & { species: Species }
-export type Catalog = { categories: Reference[]; cities: Reference[]; localities: Locality[]; breeds: Breed[] }
+export type Catalog = {
+  categories: Reference[]; cities: Reference[]; localities: Locality[]; breeds: Breed[]
+  breeder_discovery_enabled: boolean
+}
+
+export function discoveryCategories(catalog: Catalog) {
+  return catalog.categories.filter((category) => category.slug !== 'breeders' || catalog.breeder_discovery_enabled)
+}
 export type Photo = { id: number; url: string; alt: string }
 export type Provider = {
   id: number

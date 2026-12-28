@@ -6,7 +6,7 @@ from django.db import transaction
 from django.db.models import F, Q
 from django.utils import timezone
 
-from discovery.queries import member_organizations, visible_providers
+from discovery.queries import member_organizations, published_providers, visible_providers
 
 from .events import Visitor, account_key, browser_key, record_event, visitor_for
 from .models import AnalyticsEvent, AttributedInquiry, PromotionCampaign, PromotionClick, PromotionImpression, PromotionPlacement
@@ -26,17 +26,22 @@ def placements_for(profiles, surface, user):
         campaign__starts_at__lte=now, campaign__ends_at__gt=now,
         campaign__impressions_used__lt=F("campaign__impression_allocation"),
         campaign__provider_id__in=profiles.order_by().values("pk"),
-    ).order_by("campaign__impressions_used", "campaign__starts_at", "pk")
+    )
     if user.is_authenticated:
         if user.is_staff:
             return []
         placements = placements.exclude(campaign__provider__organization_id__in=member_organizations(user))
+    priority = ("campaign__impressions_used", "campaign__starts_at", "pk")
     selected = {}
-    for placement_id, provider_id in placements.values_list("pk", "campaign__provider_id").iterator(chunk_size=64):
+    for provider_id, placement_id in placements.order_by(*priority).values_list(
+        "campaign__provider_id", "pk",
+    ).iterator(chunk_size=32):
         selected.setdefault(provider_id, placement_id)
         if len(selected) == 2:
             break
-    cards = {profile.pk: profile for profile in profiles.filter(pk__in=selected)}
+    if not selected:
+        return []
+    cards = {profile.pk: profile for profile in published_providers().filter(pk__in=selected)}
     return [{
         "provider": cards[provider_id],
         "disclosure": "Sponsored · Simulation",

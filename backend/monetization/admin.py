@@ -102,8 +102,12 @@ class PlatformAnalyticsAdmin(admin.ModelAdmin):
     def changelist_view(self, request, extra_context=None):
         if not self.has_view_permission(request):
             raise PermissionDenied
+        selected = request.GET.get("report", "overview")
+        if selected not in REPORTS:
+            raise Http404
         tables = []
-        for key, (title, _, _) in REPORTS.items():
+        for key in ("overview", "campaigns") if selected == "overview" else (selected,):
+            title = REPORTS[key][0]
             columns, rows = platform_report(key, limit=25)
             tables.append({
                 "title": title, "headers": [column.replace("_", " ").capitalize() for column in columns],
@@ -112,6 +116,7 @@ class PlatformAnalyticsAdmin(admin.ModelAdmin):
         request.current_app = self.admin_site.name
         return TemplateResponse(request, "admin/monetization/platform.html", {
             **self.admin_site.each_context(request), "title": "Platform analytics", "tables": tables,
+            "reports": [(key, report[0]) for key, report in REPORTS.items()], "selected_report": selected,
         })
 
     @method_decorator(never_cache)

@@ -47,3 +47,13 @@ Module 3 was approved and committed before Module 4 began.
 | Reporting and verification | PostgreSQL reporting views, permissioned Django Admin reports, CSV exports, and integration coverage. | Run the verification commands and the SQL exercise in the Module 4 guide. |
 
 Suggested commit `feat: rebrand to TruePack and add simulated monetization analytics`. Module 5 requires explicit approval.
+
+## Module 5 milestones
+
+| Milestone | Delivered | Verify locally |
+| --- | --- | --- |
+| Audit and security | Production gates, scoped evidence auditing, account throttles, privacy-safe logs, dependency patches and removal of unverified photos. | Run Django and PostgreSQL checks. Verify that another organization cannot download evidence and that the actor labels omit login usernames. |
+| Performance and verification | Page-first search where possible, filtered ratings, report-by-report analytics, lazy frontend routes and a Playwright workflow. | Build the frontend, run the browser journey and compare the synthetic PostgreSQL benchmark. |
+| Release engineering | Private Compose deployment candidate, CI, SEO metadata and sitemap, monitoring and backup runbook, and the Pune checklist. | Rehearse the deployment and restore a database and media backup into a separate private environment. |
+
+Suggested commit `feat: harden TruePack and prepare private production rehearsal`. Public launch and any additional product work require explicit approval.

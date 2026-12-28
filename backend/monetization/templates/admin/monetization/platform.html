@@ -5,6 +5,15 @@
 {% endblock %}
 {% block content %}
 <p>Up to 25 rows per report. Rates are fractions from 0 to 1. Commercial activity is simulated.</p>
+<form method="get">
+  <label for="report">Report</label>
+  <select id="report" name="report">
+    {% for key, report in reports %}
+    <option value="{{ key }}"{% if key == selected_report %} selected{% endif %}>{{ report }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Open report</button>
+</form>
 {% for table in tables %}
 <section class="module">
   <h2>{{ table.title }}</h2>

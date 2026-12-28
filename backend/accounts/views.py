@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.forms import PasswordResetForm
 from django.middleware.csrf import get_token
@@ -89,7 +90,10 @@ class PasswordResetRequestView(PublicAccountWriteView):
         serializer.is_valid(raise_exception=True)
         form = PasswordResetForm(serializer.validated_data)
         if form.is_valid():
-            form.save(request=request._request, use_https=request.is_secure())
+            form.save(
+                request=request._request, use_https=request.is_secure(),
+                domain_override=settings.PUBLIC_ORIGIN.removeprefix("https://") or None,
+            )
         return Response({"detail": "If an eligible account exists, a reset link will be sent."})
 
 

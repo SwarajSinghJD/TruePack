@@ -51,7 +51,6 @@ class ImageView(APIView):
         ):
             raise Http404
         try:
-            # Images are bounded at upload. Close the local file before sending the response.
             with photo.file.open("rb") as stored:
                 response = HttpResponse(stored.read(), content_type="image/webp")
         except FileNotFoundError as exc:

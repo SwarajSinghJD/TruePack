@@ -38,6 +38,7 @@ class CatalogSerializer(serializers.Serializer):
     cities = ReferenceSerializer(many=True)
     localities = LocalitySerializer(many=True)
     breeds = BreedSerializer(many=True)
+    breeder_discovery_enabled = serializers.BooleanField()
 
 
 class ImageSerializer(serializers.ModelSerializer):
@@ -265,17 +266,22 @@ class InquiryInput(serializers.Serializer):
 
 
 class InquiryEventSerializer(serializers.ModelSerializer):
-    actor = serializers.CharField(source="actor.username", allow_null=True)
+    actor = serializers.SerializerMethodField()
 
     class Meta:
         model = InquiryEvent
         fields = ["id", "kind", "actor", "message", "status", "created_at"]
 
+    def get_actor(self, event) -> str | None:
+        if event.actor_id is None:
+            return None
+        return "Consumer" if event.actor_id == event.inquiry.consumer_id else "Provider team"
+
 
 class InquirySerializer(serializers.ModelSerializer):
     provider_name = serializers.CharField(source="provider.name")
     listing_title = serializers.CharField(source="listing.title", allow_null=True, default=None)
-    consumer_name = serializers.CharField(source="consumer.username")
+    consumer_name = serializers.SerializerMethodField()
 
     class Meta:
         model = Inquiry
@@ -283,6 +289,10 @@ class InquirySerializer(serializers.ModelSerializer):
             "id", "provider_id", "provider_name", "listing_id", "listing_title",
             "consumer_name", "subject", "status", "created_at", "updated_at",
         ]
+
+
+    def get_consumer_name(self, inquiry) -> str:
+        return "TruePack member"
 
 
 class InquiryDetailSerializer(InquirySerializer):

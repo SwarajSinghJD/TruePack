@@ -1,5 +1,20 @@
 # TruePack architecture
 
+```mermaid
+flowchart LR
+    Browser["Consumer and provider browsers"] -->|HTTPS| Edge["Caddy"]
+    Staff["Authorized staff network"] -->|HTTPS| Edge
+    Edge -->|Static assets and SPA fallback| UI["Vite build"]
+    Edge -->|JSON API, crawlable HTML, Admin| Django["Gunicorn · Django REST Framework"]
+    Django -->|Private connection| PG[("PostgreSQL · data, sessions and reports")]
+    Django --> Gallery["Gallery volume"]
+    Django --> Evidence["Private evidence volume"]
+    Django -->|TLS| SMTP["Transactional email relay"]
+    PG -. Backup .-> Store["Private encrypted object storage"]
+    Gallery -. Backup .-> Store
+    Evidence -. Backup .-> Store
+```
+
 | Path | Responsibility |
 | --- | --- |
 | `frontend/src/` | React Router routes, forms, browser session state, and the API client. |
@@ -15,6 +30,7 @@
 | `frontend/src/monetization/` | Sponsored sections, browser telemetry, and organization-scoped analytics. |
 | `backend/templates/registration/` | Password-reset email and browser confirmation screens. |
 | `backend/tests/` | Pytest integration tests using PostgreSQL. |
+| `deploy/` | Non-root Gunicorn image, Caddy edge, and optional private PostgreSQL container. |
 
 ## From React to PostgreSQL
 
@@ -53,3 +69,9 @@ Reviews and criterion scores are normalized against the shared provider and cate
 ## Monetization and analytics
 
 Monetization uses the same public discovery gate and provider card serializer. The React client loads sponsored inventory through a separate endpoint and renders each offer in a labelled section. Organization analytics use discovery’s membership scope. Existing inquiry and reputation services record business events inside their transactions, and browser observation endpoints accept narrowly scoped, CSRF-protected POSTs. Module 4 uses PostgreSQL views and permissioned Django Admin reports. [Campaign and analytics design](MODULE_4_MONETIZATION_ANALYTICS.md)
+
+## Production boundaries
+
+Caddy terminates HTTPS, forwards requests to internal Django and serves the Vite build. Django renders initial crawlable HTML for approved providers, populated categories and the homepage, then loads the same React app. The production settings require explicit secrets, keep Django debug off and lock breeder discovery and simulated inventory off. Backups, monitoring and a private staff network are operational requirements. [Deployment guide](DEPLOYMENT.md)
+
+The [application ER diagram](DATA_MODEL.md) summarizes transactional and analytical relationships across the five modules.

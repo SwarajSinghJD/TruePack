@@ -47,3 +47,11 @@ Use separate sponsorship inventory with staff-controlled scheduling and hard imp
 Use last-click, same-provider attribution with a seven-day window. Restrict campaign counts to corroborated session engagement, with a cap enforced under a PostgreSQL row lock. Record only controlled catalog dimensions and pseudonymous actor keys for browser activity. A 90-day retention command bounds raw activity while preserving aggregate campaign history.
 
 Keep transactional writes and reporting in the same PostgreSQL database. Views give Admin, CSV and future read-only BI clients a shared reporting contract. Basic is the fallback plan. Staff can assign simulated Growth or a free Community plan following eligibility review. Plan entitlements are recorded for future enforcement.
+
+## Single-host pilot and production gates
+
+Serve the Vite build and Django from one Caddy HTTPS origin. Use private application and database ports, isolated gallery and evidence volumes, and a dimensional reporting layer in the same PostgreSQL database. The single-host option has a small operating footprint and requires an off-host backup and timed restore before launch. Staff tools are limited to approved network sources and Django permissions.
+
+Store short-lived authentication counters in PostgreSQL to coordinate rate limits across Gunicorn workers without a cache service. Log route templates and request IDs instead of user inputs. Record authorized evidence downloads separately from decisions. Use a neutral participant label in review and inquiry responses.
+
+Render crawlable HTML from the existing publication gate and load the same React build. Keep indexing opt-in and commercial breeder discovery and simulated offers disabled in production. Remove assets with missing commercial-use provenance from the shipped build.

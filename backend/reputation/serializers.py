@@ -84,7 +84,7 @@ class ResponseSerializer(serializers.ModelSerializer):
 
 
 class PublicReviewSerializer(serializers.ModelSerializer):
-    author_name = serializers.CharField(source="author.username")
+    author_name = serializers.SerializerMethodField()
     components = ComponentSerializer(many=True)
     response = serializers.SerializerMethodField()
 
@@ -93,6 +93,9 @@ class PublicReviewSerializer(serializers.ModelSerializer):
         fields = [
             "id", "author_name", "rating", "body", "experienced_on", "submitted_at", "provenance", "components", "response",
         ]
+
+    def get_author_name(self, review) -> str:
+        return "TruePack member"
 
     @extend_schema_field(ResponseSerializer(allow_null=True))
     def get_response(self, review):

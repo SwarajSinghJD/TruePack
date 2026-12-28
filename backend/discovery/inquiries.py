@@ -1,6 +1,7 @@
 from datetime import timedelta
 from math import ceil
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.db.models import Prefetch
@@ -47,9 +48,9 @@ class InquiryViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, GenericVi
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
             return Inquiry.objects.none()
-        queryset = self.base_queryset().select_related("provider", "consumer", "listing")
+        queryset = self.base_queryset().select_related("provider", "listing")
         if self.action == "retrieve":
-            return queryset.prefetch_related(Prefetch("events", InquiryEvent.objects.select_related("actor")))
+            return queryset.prefetch_related(Prefetch("events", InquiryEvent.objects.select_related("inquiry")))
         if self.inbox and "status" in self.request.query_params:
             status_filter = serializers.ChoiceField(choices=Inquiry.Status.choices)
             queryset = queryset.filter(status=status_filter.run_validation(self.request.query_params["status"]))
@@ -98,7 +99,7 @@ class InquiryViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, GenericVi
             inquiry=inquiry, actor=user, kind=InquiryEvent.Kind.MESSAGE, message=data["message"],
         )
         record_event(AnalyticsEvent.Kind.INQUIRY, user=user, provider_id=profile.pk, identity=inquiry.pk)
-        if not telemetry_disabled(request):
+        if settings.TRUEPACK_SIMULATED_PROMOTIONS and not telemetry_disabled(request):
             attribute_inquiry(request, inquiry)
         return Response(InquirySerializer(inquiry).data, status=status.HTTP_201_CREATED)
 

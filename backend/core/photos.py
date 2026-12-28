@@ -14,7 +14,7 @@ def normalize_photo(upload, *, field="image", edge=1600, quality=85):
             oriented = ImageOps.exif_transpose(image)
             oriented.thumbnail((edge, edge))
             output = BytesIO()
-            oriented.convert("RGB").save(output, format="WEBP", quality=quality)
+            oriented.convert("RGB").save(output, format="WEBP", quality=quality, exif=b"", icc_profile=b"", xmp=b"")
     except (UnidentifiedImageError, Image.DecompressionBombError, OSError, ValueError) as exc:
         raise serializers.ValidationError({field: "Upload a valid JPEG, PNG or WebP image."}) from exc
     return output.getvalue()

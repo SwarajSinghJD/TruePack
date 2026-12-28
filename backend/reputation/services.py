@@ -129,13 +129,13 @@ def save_document(target, relation, normalized):
 
 
 def attach_review_evidence(user, review_id, upload):
-    normalized = normalize_photo(upload, field="document", edge=2800, quality=92)
     document = None
     try:
         with transaction.atomic():
             review = get_object_or_404(Review.objects.select_for_update(), pk=review_id, author=user)
             if review.documents.count() >= 3:
                 raise ValidationError("This review already has three supporting images.")
+            normalized = normalize_photo(upload, field="document", edge=2800, quality=92)
             document = save_document(review, "review", normalized)
     except Exception:
         if document:
@@ -145,7 +145,6 @@ def attach_review_evidence(user, review_id, upload):
 
 
 def request_verification(user, provider_id, kind, note, uploads):
-    normalized = [normalize_photo(upload, field="documents", edge=2800, quality=92) for upload in uploads]
     documents = []
     try:
         with transaction.atomic():
@@ -169,7 +168,8 @@ def request_verification(user, provider_id, kind, note, uploads):
                 raise ValidationError("There is already a pending request for this verification.")
             rate_limit(VerificationRequest.objects.filter(submitted_by=user), "created_at", 5)
             case = VerificationRequest.objects.create(submitted_by=user, provider=provider, kind=kind, note=note)
-            for image in normalized:
+            for upload in uploads:
+                image = normalize_photo(upload, field="documents", edge=2800, quality=92)
                 documents.append(save_document(case, "verification", image))
     except Exception:
         for document in documents:

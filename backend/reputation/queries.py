@@ -1,4 +1,4 @@
-from django.db.models import Avg, Count, Exists, ExpressionWrapper, F, FloatField, Max, OuterRef, Q, Sum, Value
+from django.db.models import Avg, Count, Exists, ExpressionWrapper, F, FilteredRelation, FloatField, Max, OuterRef, Q, Sum, Value
 from django.db.models.functions import Cast
 from django.utils import timezone
 
@@ -23,17 +23,18 @@ def with_verification_flags(queryset):
 
 
 def with_review_stats(queryset):
-    published = Q(reviews__status=ContentStatus.PUBLISHED)
-    return queryset.annotate(
-        average_rating=Avg("reviews__rating", filter=published),
-        review_count=Count("reviews", filter=published),
-        latest_review_at=Max("reviews__submitted_at", filter=published),
+    return queryset.alias(
+        published_reviews=FilteredRelation("reviews", condition=Q(reviews__status=ContentStatus.PUBLISHED)),
+    ).annotate(
+        average_rating=Avg("published_reviews__rating"),
+        review_count=Count("published_reviews"),
+        latest_review_at=Max("published_reviews__submitted_at"),
     )
 
 
 def organic_order(queryset):
     score = ExpressionWrapper(
-        (Cast(Sum("reviews__rating", filter=Q(reviews__status=ContentStatus.PUBLISHED)), FloatField())
+        (Cast(Sum("published_reviews__rating"), FloatField())
          + Value(PRIOR_MEAN * PRIOR_COUNT))
         / (F("review_count") + Value(PRIOR_COUNT)),
         output_field=FloatField(),

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
@@ -10,8 +11,10 @@ from rest_framework.views import APIView
 
 from discovery.business import owned_profiles
 from discovery.public import filter_providers
-from discovery.queries import published_providers, visible_providers
+from discovery.queries import visible_providers
+from reputation.queries import with_review_stats
 
+from core.operations import request_network
 from .events import digest, telemetry_disabled
 from .models import PromotionPlacement
 from .observations import record_observation
@@ -26,7 +29,7 @@ class TelemetryThrottle(SimpleRateThrottle):
 
     def get_cache_key(self, request, view):
         return self.cache_format % {
-            "scope": self.scope, "ident": digest("throttle", request.META.get("REMOTE_ADDR", "")),
+            "scope": self.scope, "ident": digest("throttle", request_network(request)),
         }
 
 
@@ -52,7 +55,7 @@ class PromotionEngagementView(PublicTelemetryView):
     def post(self, request):
         form = EngagementInput(data=request.data)
         form.is_valid(raise_exception=True)
-        if not telemetry_disabled(request):
+        if settings.TRUEPACK_SIMULATED_PROMOTIONS and not telemetry_disabled(request):
             data = form.validated_data
             register_engagement(request, data["token"], click=data["action"] == "click")
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -65,12 +68,14 @@ class SponsoredOffersView(APIView):
 
     @extend_schema(parameters=[OfferQuery], responses=SponsoredOffer(many=True))
     def get(self, request):
+        if not settings.TRUEPACK_SIMULATED_PROMOTIONS:
+            return Response([])
         form = OfferQuery(data=request.query_params)
         form.is_valid(raise_exception=True)
         values = form.validated_data
         surface = values["surface"]
         kinds = PromotionPlacement.Surface
-        profiles = published_providers()
+        profiles = visible_providers()
         if surface == kinds.PROFILE:
             anchor = generics.get_object_or_404(visible_providers(), pk=values.get("profile"))
             profiles = profiles.filter(category_id=anchor.category_id, locality__city_id=anchor.locality.city_id).exclude(
@@ -81,6 +86,8 @@ class SponsoredOffersView(APIView):
                 return Response([])
             if surface == kinds.LOCALITY and not (values.get("city") and values.get("locality")):
                 return Response([])
+            if "min_rating" in values:
+                profiles = with_review_stats(profiles)
             profiles = filter_providers(profiles, values)
         return Response(SponsoredOffer(placements_for(profiles, surface, request.user), many=True).data)
 

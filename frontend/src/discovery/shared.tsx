@@ -5,12 +5,6 @@ import type { Listing, Page, Photo, Provider } from './api'
 import { availabilityLabels } from './api'
 import { RatingLine } from '../reputation/labels'
 
-export const photos = {
-  breeder: '/photos/golden-retriever.webp',
-  adoption: '/photos/adoption.webp',
-  veterinary: '/photos/veterinary.webp',
-}
-
 export function usePageTitle(title: string) {
   useEffect(() => {
     document.title = `${title} | TruePack`
@@ -89,10 +83,7 @@ export function CompareButton({ id, name }: { id: number; name: string }) {
 }
 
 export function providerPhoto(provider: Provider) {
-  return provider.images[0]?.url ?? (provider.is_demo
-    ? provider.category.slug === 'breeders' ? photos.breeder
-      : provider.category.slug === 'veterinary' ? photos.veterinary : photos.adoption
-    : undefined)
+  return provider.images[0]?.url
 }
 
 export function ProviderCard({ provider }: { provider: Provider }) {

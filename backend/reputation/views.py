@@ -12,7 +12,10 @@ from discovery.models import ProviderProfile
 from discovery.queries import DiscoveryPagination, member_organizations, visible_providers
 
 from .email import confirm_challenge, has_verified_email, send_challenge
-from .models import ContentStatus, PrivateDocument, RatingCriterion, Review, VerificationKind, VerificationRequest
+from .models import (
+    ContentStatus, PrivateDocument, PrivateEvidenceAccess, RatingCriterion, Review, VerificationKind,
+    VerificationRequest,
+)
 from .queries import active_verifications, published_reviews, rating_detail
 from .serializers import (
     AccountTrustSerializer, BusinessReviewSerializer, DocumentInput, DocumentSerializer,
@@ -26,7 +29,7 @@ from .services import (
 
 
 def review_cards(queryset):
-    return queryset.select_related("author", "business_response").prefetch_related("components__criterion").order_by(
+    return queryset.select_related("business_response").prefetch_related("components__criterion").order_by(
         "-submitted_at", "-pk",
     )
 
@@ -226,6 +229,9 @@ class PrivateDocumentView(APIView):
                 response = HttpResponse(evidence.read(), content_type="application/octet-stream")
         except FileNotFoundError as exc:
             raise Http404 from exc
+        PrivateEvidenceAccess.objects.create(
+            document_id=document.pk, actor=request.user, staff_access=request.user.pk != owner_id,
+        )
         response["Content-Disposition"] = f'attachment; filename="truepack-evidence-{document.pk}.webp"'
         response["X-Content-Type-Options"] = "nosniff"
         return response

@@ -1,0 +1,69 @@
+{
+	admin off
+	servers {
+		timeouts {
+			read_header 10s
+			read_body 60s
+			idle 90s
+		}
+	}
+}
+
+(django_upstream) {
+	reverse_proxy api:8000 {
+		header_up X-TruePack-Client-IP {http.request.remote.host}
+		header_up X-Forwarded-Proto https
+	}
+}
+
+{$TRUEPACK_HOST} {
+	encode zstd gzip
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		X-Frame-Options DENY
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+		Strict-Transport-Security "max-age=31536000"
+	}
+	request_body {
+		max_size 22MiB
+	}
+	@blocked {
+		path /internal /internal/* /media /media/* /private-media /private-media/* /evidence /evidence/*
+	}
+	handle @blocked {
+		respond 404
+	}
+	@adminDenied {
+		path /admin /admin/* /api/v1/docs /api/v1/docs/* /api/v1/schema /api/v1/schema/*
+		not remote_ip {$TRUEPACK_ADMIN_NETWORKS:127.0.0.1/32 ::1/128}
+	}
+	handle @adminDenied {
+		respond 404
+	}
+	handle_path /static/* {
+		root * /srv/truepack/static
+		header Cache-Control "public, max-age=3600"
+		file_server
+	}
+	handle /assets/* {
+		root * /srv/frontend
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+	@django {
+		path / /providers/* /categories/* /robots.txt /sitemap.xml /sitemaps/* /api/* /admin /admin/* /account-recovery/*
+	}
+	handle @django {
+		import django_upstream
+	}
+	handle {
+		root * /srv/frontend
+		header Cache-Control "no-cache"
+		header X-Robots-Tag "noindex, follow"
+		rewrite * /index.html
+		file_server
+	}
+}

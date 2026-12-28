@@ -61,7 +61,6 @@ export async function write<T>(
 }
 
 export const api = {
-  health: (signal: AbortSignal) => request<{ status: 'ok'; database: 'ok' }>('/health/', { signal }),
   profile: (signal?: AbortSignal) => request<Profile>('/auth/profile/', { signal }),
   login: (data: { username: string; password: string }) => write<Profile>('/auth/login/', 'POST', data),
   register: (data: { username: string; email: string; password: string }) =>

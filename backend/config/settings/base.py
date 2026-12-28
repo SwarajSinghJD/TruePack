@@ -13,6 +13,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.sitemaps",
     "django.contrib.postgres",
     "rest_framework",
     "drf_spectacular",
@@ -25,10 +26,12 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "core.operations.RequestLogMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
+    "core.operations.AccountRateLimitMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -72,6 +75,20 @@ MEDIA_ROOT = ROOT_DIR / "media"
 PETSTOP_PRIVATE_MEDIA_ROOT = ROOT_DIR / "private-media"
 PETSTOP_LOCAL_BREEDER_PREVIEW = False
 PETSTOP_ENABLE_COMMERCIAL_BREEDERS = False
+TRUEPACK_SIMULATED_PROMOTIONS = True
+TRUEPACK_TRUST_EDGE_IP = False
+TRUEPACK_STRUCTURED_REQUEST_LOGS = False
+TRUEPACK_INDEX_PUBLIC = False
+TRUEPACK_ASSET_MANIFEST = ROOT_DIR / "frontend/dist/.vite/manifest.json"
+PUBLIC_ORIGIN = ""
+TRUEPACK_ACCOUNT_BUDGETS = {
+    "login": (20, 300), "register": (8, 3600), "reset": (8, 3600),
+    "reset_confirm": (15, 900), "email_confirm": (20, 900),
+}
+DATA_UPLOAD_MAX_MEMORY_SIZE = 512 * 1024
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 200
+DATA_UPLOAD_MAX_NUMBER_FILES = 4
+FILE_UPLOAD_MAX_MEMORY_SIZE = 512 * 1024
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 SESSION_COOKIE_HTTPONLY = True

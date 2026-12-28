@@ -12,6 +12,14 @@ TruePack is a location-based discovery, connection, and reputation platform for 
 - [Module 3 reputation design and exercises](docs/MODULE_3_REPUTATION.md)
 - [Module 4 campaign rules, analytics and reporting SQL](docs/MODULE_4_MONETIZATION_ANALYTICS.md)
 - [Commercial breeder launch requirements](docs/BREEDER_LAUNCH_REQUIREMENTS.md)
+- [Production audit, verification and known limits](docs/MODULE_5_PRODUCTION.md)
+- [Deployment and recovery guide](docs/DEPLOYMENT.md)
+- [Application ER diagram](docs/DATA_MODEL.md)
+- [API reference and schema commands](docs/API.md)
+- [Frontend asset inventory](docs/ASSET_LICENSES.md)
+- [Pune pilot launch checklist](docs/PUNE_PILOT_CHECKLIST.md)
+
+The repository includes production settings, Docker Compose and a private release rehearsal. Public deployment and indexing require approval. The production configuration disables commercial breeder discovery and simulated promotions. Use the fixtures below only in local development and private test environments.
 
 ## Local setup on Windows
 

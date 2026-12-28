@@ -32,3 +32,7 @@ Email-confirmed consumers can submit experience reviews and report suspicious co
 ## Module 4 acceptance
 
 Sponsors can promote an eligible profile through clearly disclosed simulated inventory. Organic ordering, public ratings and verification follow the same rules for every provider. TruePack measures campaign engagement and qualified inquiry attribution, presents organization-scoped provider metrics, and gives permissioned staff platform reports and aggregate exports. Basic, Growth and Community plans establish subscription terms for future development. Campaign allocations and subscription prices are simulated.
+
+## Module 5 acceptance
+
+Production settings, a same-origin HTTPS deployment configuration, CI, security regressions, PostgreSQL checks and an isolated browser journey prepare a private deployment rehearsal. The public build can index approved providers and categories after rollout approval. Production keeps breeder discovery and simulated promotions disabled. Readiness for public launch requires the pilot checklist and an approved deployment.

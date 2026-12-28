@@ -1,0 +1,74 @@
+name: truepack
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: api
+    environment:
+      TRUEPACK_HOST: ${TRUEPACK_HOST:?Set TRUEPACK_HOST}
+      TRUEPACK_INDEX_PUBLIC: ${TRUEPACK_INDEX_PUBLIC:-0}
+      PETSTOP_SECRET_KEY: ${PETSTOP_SECRET_KEY:?Set PETSTOP_SECRET_KEY}
+      PETSTOP_DB_HOST: ${PETSTOP_DB_HOST:?Set PETSTOP_DB_HOST}
+      PETSTOP_DB_PORT: ${PETSTOP_DB_PORT:-5432}
+      PETSTOP_DB_NAME: ${PETSTOP_DB_NAME:?Set PETSTOP_DB_NAME}
+      PETSTOP_DB_USER: ${PETSTOP_DB_USER:?Set PETSTOP_DB_USER}
+      PETSTOP_DB_PASSWORD: ${PETSTOP_DB_PASSWORD:?Set PETSTOP_DB_PASSWORD}
+      TRUEPACK_DB_SSLMODE: ${TRUEPACK_DB_SSLMODE:-verify-full}
+      TRUEPACK_DB_SSLROOTCERT: ${TRUEPACK_DB_SSLROOTCERT:-system}
+      TRUEPACK_SMTP_HOST: ${TRUEPACK_SMTP_HOST:?Set TRUEPACK_SMTP_HOST}
+      TRUEPACK_SMTP_PORT: ${TRUEPACK_SMTP_PORT:-587}
+      TRUEPACK_SMTP_USER: ${TRUEPACK_SMTP_USER:?Set TRUEPACK_SMTP_USER}
+      TRUEPACK_SMTP_PASSWORD: ${TRUEPACK_SMTP_PASSWORD:?Set TRUEPACK_SMTP_PASSWORD}
+      PETSTOP_DEFAULT_FROM_EMAIL: ${PETSTOP_DEFAULT_FROM_EMAIL:?Set PETSTOP_DEFAULT_FROM_EMAIL}
+    restart: unless-stopped
+    stop_grace_period: 45s
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,size=96m
+    volumes:
+      - static:/srv/truepack/static
+      - gallery:/srv/truepack/media
+      - evidence:/srv/truepack/evidence
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, urllib.request; r = urllib.request.Request('http://127.0.0.1:8000/internal/readyz/', headers={'Host': os.environ['TRUEPACK_HOST']}); urllib.request.urlopen(r, timeout=5).close()"]
+      interval: 20s
+      timeout: 7s
+      retries: 4
+      start_period: 20s
+    logging:
+      driver: local
+
+  edge:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: edge
+    environment:
+      TRUEPACK_HOST: ${TRUEPACK_HOST:?Set TRUEPACK_HOST}
+      TRUEPACK_ADMIN_NETWORKS: ${TRUEPACK_ADMIN_NETWORKS:-127.0.0.1/32 ::1/128}
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    ports:
+      - "${TRUEPACK_BIND_ADDRESS:-0.0.0.0}:80:80"
+      - "${TRUEPACK_BIND_ADDRESS:-0.0.0.0}:443:443"
+    volumes:
+      - static:/srv/truepack/static:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: local
+
+volumes:
+  static:
+  gallery:
+  evidence:
+  caddy-data:
+  caddy-config:
